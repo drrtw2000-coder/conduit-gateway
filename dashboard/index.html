@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conduit v2 // Control Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.03), transparent 40%),
+                  #070708;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .grid-dashboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
+    .card {
+      background: rgba(23, 23, 27, 0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(38, 38, 45, 0.7);
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .circuit-open { border-left: 4px solid #ef4444; }
+    .circuit-closed { border-left: 4px solid #10b981; }
+    .circuit-half { border-left: 4px solid #f59e0b; }
+    .pulse { animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    .terminal-shell {
+      background: #050506;
+      border: 1px solid rgba(38, 38, 45, 0.9);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .terminal-output {
+      height: 460px;
+      overflow-y: auto;
+      padding: 1rem;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .terminal-line { min-height: 1.25rem; }
+    .terminal-muted { color: #71717a; }
+    .terminal-prompt { color: #a78bfa; }
+    .terminal-ok { color: #34d399; }
+    .terminal-info { color: #60a5fa; }
+    .terminal-warn { color: #fbbf24; }
+    .terminal-error { color: #fb7185; }
+    .terminal-status { display: inline-block; min-width: 4.75rem; }
+    .terminal-status-ok { color: #34d399; }
+    .terminal-status-info { color: #60a5fa; }
+    .terminal-status-warn { color: #fbbf24; }
+    .terminal-status-error { color: #fb7185; }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0c0c0e; }
+    ::-webkit-scrollbar-thumb { background: #222227; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #31313a; }
+
+    /* Telemetry Matrix: Dense Table */
+    .t-th { 
+      padding: 0.75rem 1rem; text-align: left; color: #a1a1aa; 
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; 
+      border-bottom: 1px solid rgba(38, 38, 45, 0.7); user-select: none; 
+      white-space: nowrap;
+    }
+    #telemetry-tbody tr {
+      border-bottom: 1px solid rgba(38, 38, 45, 0.3);
+      transition: background-color 0.2s;
+      /* Poor Man's Virtualization: browser skips layout for off-screen rows */
+      content-visibility: auto;
+      contain-intrinsic-size: 44px;
+    }
+    #telemetry-tbody tr:hover {
+      background-color: rgba(99, 102, 241, 0.05);
+    }
+    #telemetry-tbody td {
+      padding: 0.65rem 1rem; vertical-align: middle;
+      white-space: nowrap;
+    }
+    .cell-bar-container { 
+      position: relative; width: 60px; height: 18px; 
+      background: rgba(38, 38, 45, 0.5); border-radius: 4px; overflow: hidden; 
+    }
+    .cell-bar-inner { 
+      position: absolute; top: 0; left: 0; height: 100%; border-radius: 4px; 
+      /* GPU Composited Transitions */
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s ease; 
+    }
+    .cell-bar-text { 
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+      display: flex; align-items: center; justify-content: center; 
+      font-size: 10px; color: #e2e8f0; text-shadow: 0 1px 2px rgba(0,0,0,0.5); z-index: 2; 
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #0c0c0e; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #222227; border-radius: 3px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #31313a; }
+  </style>
+</head>
+<body class="p-6 md:p-8">
+  <header class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-neutral-800/60 pb-6">
+    <div>
+      <div class="flex items-center gap-3">
+        <div class="w-3 h-3 rounded-full bg-indigo-500 shadow-lg shadow-indigo-500/50"></div>
+        <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+          Conduit v2 <span class="text-neutral-500 text-sm font-normal tracking-normal">// Control Center</span>
+        </h1>
+      </div>
+      <div id="status" class="text-sm text-yellow-500 mt-1 flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-yellow-500 animate-ping"></span>
+        Connecting...
+      </div>
+    </div>
+    
+    <div class="flex flex-wrap gap-6 text-sm bg-neutral-900/30 border border-neutral-800/50 px-5 py-3 rounded-xl backdrop-blur-md">
+      <div>State Version: <span id="state-version" class="text-blue-400 font-bold mono ml-1">-</span></div>
+      <div>Active Routes: <span id="route-count" class="text-indigo-400 font-bold mono ml-1">-</span></div>
+      <div>Open Circuits: <span id="open-circuits" class="text-red-400 font-bold mono ml-1">-</span></div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="flex gap-2 border-b border-neutral-800/60 pb-px mb-8">
+    <button id="tab-telemetry" class="px-5 py-3 text-sm font-medium border-b-2 border-indigo-500 text-indigo-400 focus:outline-none transition-all duration-200 flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Telemetry Stream
+    </button>
+    <button id="tab-playground" class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-neutral-400 hover:text-neutral-200 focus:outline-none transition-all duration-200 flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+      Interactive Playground
+    </button>
+    <button id="tab-live" class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-neutral-400 hover:text-neutral-200 focus:outline-none transition-all duration-200 flex items-center gap-2 whitespace-nowrap">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      Live Firehose
+    </button>
+    <button id="tab-arena" class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-neutral-400 hover:text-neutral-200 focus:outline-none transition-all duration-200 flex items-center gap-2 whitespace-nowrap">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      Route Arena
+    </button>
+    <button id="tab-cockpit" class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-neutral-400 hover:text-neutral-200 focus:outline-none transition-all duration-200 flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+      Cognitive Cockpit
+    </button>
+  </div>
+
+  <!-- Telemetry Matrix Panel -->
+  <div id="view-telemetry" class="view-panel flex flex-col gap-4">
+    <!-- Toolbar -->
+    <div class="card p-4 flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div class="relative w-full md:w-1/3">
+        <input id="t-search" type="text" placeholder="Search routes or providers..." class="w-full bg-[#0a0a0c] border border-neutral-800 rounded-lg pl-10 pr-4 py-2 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-indigo-500 transition-colors">
+        <svg class="w-4 h-4 absolute left-3 top-2.5 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      </div>
+      <div class="flex items-center gap-2 bg-[#0a0a0c] border border-neutral-800 rounded-lg p-1">
+        <button data-filter="all" class="t-filter-btn px-3 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 text-white transition-colors">All</button>
+        <button data-filter="open" class="t-filter-btn px-3 py-1.5 text-xs font-semibold rounded-md text-neutral-400 hover:text-white transition-colors">Open</button>
+        <button data-filter="half_open" class="t-filter-btn px-3 py-1.5 text-xs font-semibold rounded-md text-neutral-400 hover:text-white transition-colors">Half-Open</button>
+        <button data-filter="degraded" class="t-filter-btn px-3 py-1.5 text-xs font-semibold rounded-md text-neutral-400 hover:text-white transition-colors">Degraded</button>
+      </div>
+    </div>
+    
+    <!-- Dense Table -->
+    <div class="card overflow-hidden flex flex-col flex-1 max-h-[calc(100vh-220px)]">
+      <div class="overflow-auto custom-scroll">
+        <table class="w-full text-sm">
+          <thead class="sticky top-0 z-10 bg-[#0a0a0c]">
+            <tr class="border-b border-neutral-800">
+              <th data-sort="k" class="t-th cursor-pointer hover:text-white">Route</th>
+              <th data-sort="c" class="t-th cursor-pointer hover:text-white">Circuit</th>
+              <th data-sort="iq_c" class="t-th cursor-pointer hover:text-white">IQ (Cur)</th>
+              <th data-sort="iq_o" class="t-th cursor-pointer hover:text-white">IQ (Obs)</th>
+              <th data-sort="sr" class="t-th cursor-pointer hover:text-white">Success</th>
+              <th data-sort="l_p95" class="t-th cursor-pointer hover:text-white">Latency (P95)</th>
+              <th data-sort="h" class="t-th cursor-pointer hover:text-white">Headroom</th>
+              <th data-sort="keys_active" class="t-th cursor-pointer hover:text-white">Keys (A/D)</th>
+              <th data-sort="cost_in" class="t-th cursor-pointer hover:text-white">Cost (In/Out)</th>
+            </tr>
+          </thead>
+          <tbody id="telemetry-tbody" class="font-mono text-xs">
+            <tr><td colspan="8" class="text-zinc-500 text-center py-6">Connecting to stream...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Firehose Panel -->
+  <div id="view-live" class="view-panel hidden">
+    <div class="card p-5 flex flex-col gap-3 h-[650px]">
+      <div class="flex justify-between items-center border-b border-neutral-800/60 pb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <span id="live-dot" class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+          Real-Time Outcomes
+        </h3>
+        <span class="text-xs text-neutral-500 mono">StateBus Tap (/ws/live)</span>
+      </div>
+      <div id="live-feed" class="flex-1 overflow-y-auto space-y-1 pr-2 text-xs font-mono border border-neutral-900 rounded-lg p-3 bg-[#050506]">
+        <div class="text-neutral-500 text-center py-4">Waiting for live outcomes...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Playground Panel -->
+  <div id="view-playground" class="view-panel hidden">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left Config Card -->
+      <div class="lg:col-span-1 flex flex-col gap-6">
+        <div class="card p-6 flex flex-col gap-5">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            Configuration
+          </h3>
+          
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Target Route</label>
+            <select id="pg-model-select" class="w-full bg-[#0a0a0c] border border-neutral-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors cursor-pointer select-none">
+              <option value="">No Active Routes</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between py-2 border-t border-neutral-800/60 mt-2">
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-white">Stream Output</span>
+              <span class="text-xs text-neutral-500">Render tokens dynamically</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer select-none">
+              <input type="checkbox" id="pg-stream-toggle" class="sr-only peer" checked>
+              <div class="w-11 h-6 bg-neutral-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-neutral-400 after:border-neutral-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 peer-checked:after:bg-white"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Route Metadata Details -->
+        <div id="pg-route-info-card" class="card p-6 flex flex-col gap-4 hidden">
+          <h4 class="text-xs font-semibold text-neutral-400 uppercase tracking-wider border-b border-neutral-800/60 pb-2">Active Route Details</h4>
+          <div class="grid grid-cols-2 gap-y-3 gap-x-2 text-xs">
+            <div class="text-neutral-400">Provider:</div>
+            <div id="pg-info-provider" class="text-white font-semibold text-right">-</div>
+            <div class="text-neutral-400">Observed IQ:</div>
+            <div id="pg-info-iq" class="text-indigo-400 font-bold mono text-right">-</div>
+            <div class="text-neutral-400">Success Rate:</div>
+            <div id="pg-info-success" class="text-emerald-400 font-bold mono text-right">-</div>
+            <div class="text-neutral-400">Circuit State:</div>
+            <div id="pg-info-circuit" class="font-semibold text-right">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Chat Area -->
+      <div class="lg:col-span-2 flex flex-col gap-6">
+        <div class="card p-6 flex flex-col gap-5">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Prompt Setup
+          </h3>
+
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">System Instructions</label>
+            <textarea id="pg-system-input" placeholder="You are a helpful, concise assistant." class="w-full h-16 bg-[#0a0a0c] border border-neutral-800 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-indigo-500 transition-colors resize-none"></textarea>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">User Query</label>
+            <textarea id="pg-user-input" placeholder="What is the difference between latency and throughput?" class="w-full h-28 bg-[#0a0a0c] border border-neutral-800 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-indigo-500 transition-colors resize-y"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-3 mt-1">
+            <button id="pg-clear-btn" class="px-5 py-2.5 text-sm font-semibold rounded-lg bg-neutral-800/60 hover:bg-neutral-800 text-neutral-300 border border-neutral-800/80 transition-all focus:outline-none select-none">
+              Reset Input
+            </button>
+            <button id="pg-send-btn" class="px-6 py-2.5 text-sm font-semibold rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-500/15 transition-all duration-300 flex items-center gap-2 focus:outline-none select-none">
+              <span>Send Request</span>
+              <svg id="pg-loading-spinner" class="w-4 h-4 animate-spin hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Response Arena -->
+        <div id="pg-response-card" class="card p-6 flex flex-col gap-4 hidden">
+          <div class="flex justify-between items-center border-b border-neutral-800/60 pb-3">
+            <h4 class="text-sm font-bold text-white">Execution Stream</h4>
+            <span id="pg-response-badge" class="text-xs px-2.5 py-0.5 rounded font-semibold tracking-wider">IDLE</span>
+          </div>
+
+          <!-- Execution Stats Bar -->
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3 bg-[#08080a] p-4 rounded-xl border border-neutral-850 text-xs">
+            <div class="flex flex-col gap-1 min-w-0">
+              <span class="text-neutral-500">Route Served</span>
+              <span id="pg-stat-route" class="text-white font-semibold truncate">-</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="text-neutral-500">Total Latency</span>
+              <span id="pg-stat-latency" class="text-yellow-400 font-bold mono">-</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="text-neutral-500">Prompt Tokens</span>
+              <span id="pg-stat-input-tokens" class="text-indigo-400 font-bold mono">-</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="text-neutral-500">Output Tokens</span>
+              <span id="pg-stat-output-tokens" class="text-indigo-400 font-bold mono">-</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="text-neutral-500">Cost (USD)</span>
+              <span id="pg-stat-cost" class="text-emerald-400 font-bold mono">-</span>
+            </div>
+          </div>
+
+          <!-- Response text output -->
+          <div id="pg-output-content" class="bg-[#08080a] border border-neutral-900 p-5 rounded-xl text-sm text-neutral-200 min-h-[120px] max-h-[420px] overflow-y-auto whitespace-pre-wrap font-mono leading-relaxed select-text select-none"></div>
+
+          <!-- Error Alert block -->
+          <div id="pg-error-alert" class="bg-red-950/20 border border-red-900/60 text-red-300 p-4 rounded-xl text-sm flex gap-3 items-start hidden">
+            <svg class="w-5 h-5 text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <div>
+              <div class="font-bold text-red-200">Gateway Error Response</div>
+              <div id="pg-error-message" class="text-xs text-red-450 mt-1">Details...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arena Panel -->
+  <div id="view-arena" class="view-panel hidden">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <!-- Left Config Panel -->
+      <div class="lg:col-span-1 flex flex-col gap-6">
+        <div class="card p-6 flex flex-col gap-4">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">⚔️ Arena Configuration</h3>
+          
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Target Group</label>
+            <select id="arena-target-group" class="w-full bg-[#0a0a0c] border border-neutral-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="all">All Active Routes</option>
+              <option value="fastest">Top 5 Fastest (Latency)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">System Prompt</label>
+            <textarea id="arena-system" class="w-full h-16 bg-[#0a0a0c] border border-neutral-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 resize-none" placeholder="Optional..."></textarea>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">User Prompt</label>
+            <textarea id="arena-prompt" class="w-full h-24 bg-[#0a0a0c] border border-neutral-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 resize-y" placeholder="Enter a prompt to sweep..."></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1">
+              <label class="text-xs text-neutral-500">Concurrency</label>
+              <input type="number" id="arena-concurrency" value="5" min="1" max="20" class="bg-[#0a0a0c] border border-neutral-800 rounded px-2 py-1 text-sm text-white">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-xs text-neutral-500">Max Tokens</label>
+              <input type="number" id="arena-max-tokens" value="256" min="1" max="4096" class="bg-[#0a0a0c] border border-neutral-800 rounded px-2 py-1 text-sm text-white">
+            </div>
+          </div>
+
+          <button id="arena-launch-btn" class="w-full mt-2 px-6 py-2.5 text-sm font-semibold rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-indigo-500/15 transition-all duration-300 flex items-center justify-center gap-2 focus:outline-none select-none">
+            <span>Launch Sweep</span>
+          </button>
+          <button id="arena-cancel-btn" class="w-full mt-2 px-6 py-2.5 text-sm font-semibold rounded-lg bg-red-950/60 text-red-200 border border-red-700/50 hover:bg-red-900/70 transition-all duration-300 flex items-center justify-center gap-2 focus:outline-none select-none" disabled>
+            <span>Cancel Sweep</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Results Grid -->
+      <div class="lg:col-span-3">
+        <div id="arena-status-bar" class="mb-4 text-sm text-neutral-400 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-neutral-600"></span> Ready to launch.
+        </div>
+        <div class="mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="inline-flex bg-[#0a0a0c] border border-neutral-800 rounded-lg p-1">
+            <button id="arena-mode-grid" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 text-white">Grid</button>
+            <button id="arena-mode-terminal" class="px-3 py-1.5 text-xs font-semibold rounded-md text-neutral-400 hover:text-white">Terminal</button>
+          </div>
+          <span id="arena-terminal-hint" class="text-xs text-neutral-500 mono">Commands: help, routes, arena "prompt", cancel</span>
+        </div>
+        <div id="arena-grid-panel">
+          <div id="arena-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <!-- Cards will be injected here dynamically -->
+          </div>
+        </div>
+        <div id="arena-terminal-panel" class="hidden">
+          <div id="arena-terminal-output" class="terminal-shell terminal-output text-neutral-200"></div>
+          <form id="arena-terminal-form" class="terminal-shell mt-3 flex items-center gap-3 rounded-lg px-3 py-2">
+            <span class="terminal-prompt">arena&gt;</span>
+            <input id="arena-terminal-input" class="flex-1 bg-transparent text-sm text-neutral-100 outline-none" placeholder='arena "compare these routes" --routes fastest --concurrency 5' autocomplete="off">
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cockpit Panel -->
+  <div id="view-cockpit" class="view-panel hidden">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left: Live Ticker -->
+      <div class="lg:col-span-1 flex flex-col gap-4">
+        <div class="card p-5 flex flex-col gap-3 h-[650px]">
+          <div class="flex justify-between items-center border-b border-neutral-800/60 pb-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Live Learning Ticker
+            </h3>
+            <span class="text-xs text-neutral-500 mono">Fast & Slow Loops</span>
+          </div>
+          <div id="cockpit-ticker" class="flex-1 overflow-y-auto space-y-2 pr-2 text-xs mono">
+            <div class="text-neutral-500 text-center py-4">Waiting for routing mutations...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Epistemic State -->
+      <div class="lg:col-span-2 flex flex-col gap-4">
+        <div class="card p-5 flex flex-col gap-3 h-[650px]">
+          <div class="flex justify-between items-center border-b border-neutral-800/60 pb-3">
+            <h3 class="text-sm font-bold text-white">Epistemic Confidence & Routing State</h3>
+            <button id="cockpit-refresh-btn" class="text-xs px-3 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 transition-colors">Refresh</button>
+          </div>
+          <div id="cockpit-grid" class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 pr-2">
+            <!-- Cards injected here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsHost = window.location.host;
+    const GATEWAY_URL = `${wsProto}//${wsHost}/ws/state`;
+    const LIVE_WS_URL = `${wsProto}//${wsHost}/ws/live`;
+    const COMPLETIONS_URL = `${window.location.origin}/v1/chat/completions`;
+    const ARENA_WS_URL = `${wsProto}//${wsHost}/admin/ws/arena`;
+
+    let lastStateData = null;
+
+    // ==========================================
+    // PHASE 1: TELEMETRY STATE MACHINE & PIPELINE
+    // ==========================================
+    const tState = {
+      rawData: [],
+      sortBy: 'k',
+      sortDir: 'asc',
+      search: '',
+      filter: 'all',
+      domNodes: new Map() // Cache for zero-thrash updates (Phase 4)
+    };
+
+    // Event Delegation on tbody
+    document.getElementById('telemetry-tbody').addEventListener('click', (e) => {
+      const row = e.target.closest('tr[data-key]');
+      if (!row) return;
+      const routeKey = row.dataset.key;
+      // Phase 5 will handle drill-down modal here
+      console.log("Route clicked:", routeKey);
+    });
+
+    // Sorting Logic
+    document.querySelectorAll('.t-th').forEach(th => {
+      th.addEventListener('click', () => {
+        const sortBy = th.dataset.sort;
+        if (tState.sortBy === sortBy) {
+          tState.sortDir = tState.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          tState.sortBy = sortBy;
+          tState.sortDir = (sortBy === 'k' || sortBy === 'p') ? 'asc' : 'desc';
+        }
+        document.querySelectorAll('.t-th').forEach(h => h.classList.remove('text-indigo-400'));
+        th.classList.add('text-indigo-400');
+        processTelemetryData();
+      });
+    });
+
+    // Filter Chips
+    document.querySelectorAll('.t-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.t-filter-btn').forEach(b => {
+          b.className = "t-filter-btn px-3 py-1.5 text-xs font-semibold rounded-md text-neutral-400 hover:text-white transition-colors";
+        });
+        btn.className = "t-filter-btn px-3 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 text-white transition-colors";
+        tState.filter = btn.dataset.filter;
+        processTelemetryData();
+      });
+    });
+
+    // Search Debounce
+    let searchDebounce;
+    document.getElementById('t-search').addEventListener('input', (e) => {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        tState.search = e.target.value.toLowerCase();
+        processTelemetryData();
+      }, 150);
+    });
+
+    // Worker configuration for telemetry stream data
+    const workerCode = `
+      let lastVersion = -1;
+      self.onmessage = function(e) {
+        try {
+          const text = new TextDecoder('utf-8').decode(e.data);
+          if (text === '{"ping":1}') return;
+          const data = JSON.parse(text);
+          if (data.v === lastVersion) return;
+          lastVersion = data.v;
+          self.postMessage(data);
+        } catch (err) {}
+      };
+    `;
+    const blob = new Blob([workerCode], { type: 'application/javascript' });
+    const parserWorker = new Worker(URL.createObjectURL(blob));
+
+    parserWorker.onmessage = (e) => {
+      // Visibility Optimization: skip DOM work if telemetry tab is hidden
+      if (document.getElementById('view-telemetry').classList.contains('hidden')) {
+        // Still cache data for other tabs
+        lastStateData = e.data;
+        tState.rawData = e.data.r;
+        updatePlaygroundModels(e.data.r);
+        updateArenaProviders(e.data.r);
+        return;
+      }
+
+      lastStateData = e.data;
+      tState.rawData = e.data.r;
+
+      document.getElementById('state-version').innerText = e.data.v;
+      document.getElementById('route-count').innerText = e.data.r.length;
+      document.getElementById('open-circuits').innerText = e.data.r.filter((r) => r.c === 1).length;
+
+      processTelemetryData();
+      updatePlaygroundModels(e.data.r);
+      updateArenaProviders(e.data.r);
+    };
+
+    // ==========================================
+    // PHASE 2, 3 & 4: DATA PIPELINE & RENDERERS
+    // ==========================================
+    function processTelemetryData() {
+      if (!tState.rawData || tState.rawData.length === 0) return;
+      
+      // 1. Clone raw data to avoid mutating the worker state
+      let data = [...tState.rawData];
+
+      // 2. Filter
+      if (tState.search) {
+        data = data.filter(r => 
+          r.k.toLowerCase().includes(tState.search) || 
+          r.p.toLowerCase().includes(tState.search)
+        );
+      }
+
+      if (tState.filter !== 'all') {
+        if (tState.filter === 'open') data = data.filter(r => r.c === 1);
+        else if (tState.filter === 'half_open') data = data.filter(r => r.c === 2);
+        else if (tState.filter === 'degraded') {
+          data = data.filter(r => r.c === 0 && (r.h < 0.2 || r.l_p95 > 5000));
+        }
+      }
+
+      // 3. Sort
+      const sortKey = tState.sortBy;
+      const dir = tState.sortDir === 'asc' ? 1 : -1;
+      data.sort((a, b) => {
+        let valA = a[sortKey];
+        let valB = b[sortKey];
+
+        // Handle nulls for IQ
+        if (valA === null || valA === undefined) valA = -1;
+        if (valB === null || valB === undefined) valB = -1;
+
+        if (typeof valA === 'string') {
+          return valA.localeCompare(valB) * dir;
+        }
+        return (valA - valB) * dir;
+      });
+
+      // 4. Diff & Dispatch
+      const currentKeys = Array.from(tState.domNodes.keys());
+      const newKeys = data.map(r => r.k);
+
+      let needsFullReRender = false;
+      if (currentKeys.length !== newKeys.length) {
+        needsFullReRender = true;
+      } else {
+        for (let i = 0; i < newKeys.length; i++) {
+          if (currentKeys[i] !== newKeys[i]) {
+            needsFullReRender = true;
+            break;
+          }
+        }
+      }
+
+      if (needsFullReRender) {
+        fullReRender(data);
+      } else {
+        inPlaceUpdate(data);
+      }
+    }
+
+    // Helper: Determine cell bar color
+    function getBarColor(type, value) {
+      if (type === 'sr') {
+        if (value < 0.5) return 'bg-red-500';
+        if (value < 0.9) return 'bg-yellow-500';
+        return 'bg-emerald-500';
+      }
+      if (type === 'h') {
+        if (value < 0.2) return 'bg-red-500';
+        if (value < 0.5) return 'bg-yellow-500';
+        return 'bg-indigo-500';
+      }
+      return 'bg-neutral-600';
+    }
+
+    // PHASE 3: Full Re-render (Zero Reflow via DocumentFragment)
+    function fullReRender(data) {
+      const tbody = document.getElementById('telemetry-tbody');
+      const fragment = document.createDocumentFragment();
+      
+      tState.domNodes.clear();
+
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-zinc-500 text-center py-6">No routes match criteria.</td></tr>';
+        return;
+      }
+
+      data.forEach(route => {
+        const tr = document.createElement('tr');
+        tr.dataset.key = route.k;
+        
+        const srColor = getBarColor('sr', route.sr);
+        const hColor = getBarColor('h', route.h);
+        const iqC = route.iq_c !== null && route.iq_c !== undefined ? route.iq_c : '—';
+        const iqO = route.iq_o !== null && route.iq_o !== undefined ? route.iq_o : '—';
+        const cText = route.c === 1 ? 'OPEN' : route.c === 2 ? 'HALF' : 'OK';
+        const cColor = route.c === 1 ? 'text-red-400 font-bold' : route.c === 2 ? 'text-yellow-400 font-bold' : 'text-emerald-400';
+        
+        tr.innerHTML = `
+          <td class="text-zinc-300 font-medium text-xs">${route.k}</td>
+          <td class="${cColor} text-xs">${cText}</td>
+          <td class="text-violet-300 text-xs font-bold">${iqC}</td>
+          <td class="text-blue-300 text-xs">${iqO}</td>
+          <td>
+            <div class="cell-bar-container">
+              <div class="cell-bar-inner ${srColor}" style="width: ${route.sr * 100}%"></div>
+              <div class="cell-bar-text">${(route.sr * 100).toFixed(1)}%</div>
+            </div>
+          </td>
+          <td class="text-yellow-300 text-xs">${route.l_p95}ms</td>
+          <td>
+            <div class="cell-bar-container">
+              <div class="cell-bar-inner ${hColor}" style="width: ${route.h * 100}%"></div>
+              <div class="cell-bar-text">${(route.h * 100).toFixed(0)}%</div>
+            </div>
+          </td>
+          <td class="text-purple-300 text-xs">${route.keys_active}/${route.keys_active + route.keys_dead}</td>
+          <td class="text-emerald-300 text-xs">$${route.cost_in}/$${route.cost_out}</td>
+        `;
+        
+        // Cache DOM nodes for in-place updates
+        tState.domNodes.set(route.k, {
+          tr: tr,
+          cEl: tr.children[1],
+          iqCEl: tr.children[2],
+          iqEl: tr.children[3],
+          srBar: tr.children[4].querySelector('.cell-bar-inner'),
+          srText: tr.children[4].querySelector('.cell-bar-text'),
+          latEl: tr.children[5],
+          hBar: tr.children[6].querySelector('.cell-bar-inner'),
+          hText: tr.children[6].querySelector('.cell-bar-text'),
+          keysEl: tr.children[7]
+        });
+        
+        fragment.appendChild(tr);
+      });
+
+      tbody.innerHTML = ''; // Clear once
+      tbody.appendChild(fragment); // Inject once
+    }
+
+    // PHASE 4: Zero-Thrash In-Place Update
+    function inPlaceUpdate(data) {
+      data.forEach(route => {
+        const nodes = tState.domNodes.get(route.k);
+        if (!nodes) return;
+
+        const srColor = getBarColor('sr', route.sr);
+        const hColor = getBarColor('h', route.h);
+        const iqC = route.iq_c !== null && route.iq_c !== undefined ? route.iq_c : '—';
+        const iqO = route.iq_o !== null && route.iq_o !== undefined ? route.iq_o : '—';
+        const cText = route.c === 1 ? 'OPEN' : route.c === 2 ? 'HALF' : 'OK';
+        const cColor = route.c === 1 ? 'text-red-400 font-bold' : route.c === 2 ? 'text-yellow-400 font-bold' : 'text-emerald-400';
+
+        // Only update text and styles, NEVER rebuild the DOM node
+        if (nodes.cEl.textContent !== cText) {
+          nodes.cEl.textContent = cText;
+          nodes.cEl.className = `${cColor} text-xs`;
+        }
+
+        if (nodes.iqCEl.textContent !== String(iqC)) {
+          nodes.iqCEl.textContent = iqC;
+        }
+        
+        if (nodes.iqEl.textContent !== String(iqO)) {
+          nodes.iqEl.textContent = iqO;
+        }
+        
+        const srWidth = `${route.sr * 100}%`;
+        if (nodes.srBar.style.width !== srWidth) {
+          nodes.srBar.style.width = srWidth;
+          nodes.srBar.className = `cell-bar-inner ${srColor}`;
+          nodes.srText.textContent = `${(route.sr * 100).toFixed(1)}%`;
+        }
+        
+        if (nodes.latEl.textContent !== `${route.l_p95}ms`) {
+          nodes.latEl.textContent = `${route.l_p95}ms`;
+        }
+        
+        const hWidth = `${route.h * 100}%`;
+        if (nodes.hBar.style.width !== hWidth) {
+          nodes.hBar.style.width = hWidth;
+          nodes.hBar.className = `cell-bar-inner ${hColor}`;
+          nodes.hText.textContent = `${(route.h * 100).toFixed(0)}%`;
+        }
+        
+        const keysText = `${route.keys_active}/${route.keys_active + route.keys_dead}`;
+        if (nodes.keysEl.textContent !== keysText) {
+          nodes.keysEl.textContent = keysText;
+        }
+      });
+    }
+
+    // Extract token from URL or localStorage for subprotocol WS auth
+    const urlParams = new URLSearchParams(window.location.search);
+    const adminToken = urlParams.get('token') || localStorage.getItem('conduit_admin_token') || '';
+    if (urlParams.get('token')) {
+      localStorage.setItem('conduit_admin_token', urlParams.get('token'));
+    }
+
+    let ws;
+    let reconnectAttempts = 0;
+
+    function connect() {
+      const protocols = adminToken ? [`conduit-auth-${adminToken}`] : [];
+      ws = new WebSocket(GATEWAY_URL, protocols);
+      ws.binaryType = 'arraybuffer';
+
+      ws.onopen = () => {
+        reconnectAttempts = 0;
+        document.getElementById('status').innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> Live Stream Active`;
+        document.getElementById('status').className = "text-sm text-emerald-500 mt-1 flex items-center gap-2";
+      };
+
+      ws.onmessage = (event) => {
+        parserWorker.postMessage(event.data, [event.data]);
+      };
+
+      ws.onclose = (event) => {
+        document.getElementById('status').innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Disconnected (${event.code}). Reconnecting...`;
+        document.getElementById('status').className = "text-sm text-red-500 mt-1 flex items-center gap-2";
+        const delay = Math.min(1000 * Math.pow(2, reconnectAttempts) + Math.random() * 1000, 10000);
+        reconnectAttempts++;
+        setTimeout(connect, delay);
+      };
+    }
+
+    // Tab toggling logic (Updated for 5 tabs including Live Firehose)
+    const tabTelemetry = document.getElementById('tab-telemetry');
+    const tabLive = document.getElementById('tab-live');
+    const tabPlayground = document.getElementById('tab-playground');
+    const tabArena = document.getElementById('tab-arena');
+    const tabCockpit = document.getElementById('tab-cockpit');
+    const viewTelemetry = document.getElementById('view-telemetry');
+    const viewLive = document.getElementById('view-live');
+    const viewPlayground = document.getElementById('view-playground');
+    const viewArena = document.getElementById('view-arena');
+    const viewCockpit = document.getElementById('view-cockpit');
+
+    function activateTab(activeTab, activeView) {
+      [tabTelemetry, tabLive, tabPlayground, tabArena, tabCockpit].forEach(t => {
+        t.className = "px-5 py-3 text-sm font-medium border-b-2 border-transparent text-neutral-400 hover:text-neutral-200 focus:outline-none transition-all duration-200 flex items-center gap-2 whitespace-nowrap";
+      });
+      [viewTelemetry, viewLive, viewPlayground, viewArena, viewCockpit].forEach(v => v.classList.add('hidden'));
+      
+      activeTab.className = "px-5 py-3 text-sm font-medium border-b-2 border-indigo-500 text-indigo-400 focus:outline-none transition-all duration-200 flex items-center gap-2 whitespace-nowrap";
+      activeView.classList.remove('hidden');
+    }
+
+    tabTelemetry.addEventListener('click', () => activateTab(tabTelemetry, viewTelemetry));
+    tabLive.addEventListener('click', () => {
+      activateTab(tabLive, viewLive);
+      connectLiveStream();
+    });
+    tabPlayground.addEventListener('click', () => {
+      activateTab(tabPlayground, viewPlayground);
+      triggerModelChange();
+    });
+    tabArena.addEventListener('click', () => activateTab(tabArena, viewArena));
+    tabCockpit.addEventListener('click', () => {
+      activateTab(tabCockpit, viewCockpit);
+      fetchCockpitState();
+      if (!window._cockpitStreamConnected) {
+        connectCockpitStream();
+        window._cockpitStreamConnected = true;
+      }
+    });
+    document.getElementById('cockpit-refresh-btn').addEventListener('click', fetchCockpitState);
+
+    // ==========================================
+    // LIVE FIREHOSE LOGIC (/ws/live)
+    // ==========================================
+    let liveWs = null;
+    let liveConnected = false;
+
+    function connectLiveStream() {
+      if (liveConnected) return;
+      const protocols = adminToken ? [`conduit-auth-${adminToken}`] : [];
+      liveWs = new WebSocket(LIVE_WS_URL, protocols);
+      
+      liveWs.onopen = () => { 
+        liveConnected = true; 
+        document.getElementById('live-dot').className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+      };
+      
+      liveWs.onmessage = (event) => {
+        try {
+          const outcome = JSON.parse(event.data);
+          renderLiveOutcome(outcome);
+        } catch (e) {}
+      };
+      
+      liveWs.onclose = () => {
+        liveConnected = false;
+        document.getElementById('live-dot').className = "w-2 h-2 rounded-full bg-red-500 animate-pulse";
+        setTimeout(() => { 
+          if (viewLive && !viewLive.classList.contains('hidden')) {
+            connectLiveStream(); 
+          }
+        }, 2000);
+      };
+    }
+
+    function renderLiveOutcome(o) {
+      const feed = document.getElementById('live-feed');
+      const placeholder = feed.querySelector('.text-neutral-500.text-center');
+      if (placeholder) placeholder.remove();
+      
+      const div = document.createElement('div');
+      const statusColor = o.succ ? 'text-emerald-400' : 'text-red-400';
+      const statusText = o.succ ? 'OK' : (o.err || 'FAIL');
+      
+      div.className = 'flex items-center gap-2 p-1 border-b border-neutral-900/50 rounded hover:bg-neutral-900/50 transition-colors';
+      div.innerHTML = `
+        <span class="text-neutral-600 w-20">${new Date(o.ts * 1000).toLocaleTimeString()}</span>
+        <span class="${statusColor} font-bold w-24 truncate" title="${o.err || ''}">${statusText}</span>
+        <span class="text-blue-400 truncate flex-1" title="${o.route}">${o.route}</span>
+        <span class="text-yellow-400 w-16 text-right">${o.lat.toFixed(2)}s</span>
+        <span class="text-indigo-400 w-20 text-right">${o.tok} tok</span>
+        <span class="text-emerald-400 w-16 text-right">$${o.cost.toFixed(5)}</span>
+      `;
+      
+      feed.prepend(div);
+      while (feed.children.length > 200) feed.lastChild.remove();
+    }
+
+    // Playground Model Dropdown Manager
+    let lastRoutesJson = "";
+    function updatePlaygroundModels(routes) {
+      const sortedKeys = routes.map(r => r.k).sort();
+      const routesJson = JSON.stringify(sortedKeys);
+      if (routesJson === lastRoutesJson) return;
+      lastRoutesJson = routesJson;
+
+      const select = document.getElementById('pg-model-select');
+      const selectedValue = select.value;
+      select.innerHTML = "";
+
+      if (routes.length === 0) {
+        select.innerHTML = '<option value="">No Active Routes</option>';
+        document.getElementById('pg-route-info-card').classList.add('hidden');
+        return;
+      }
+
+      sortedKeys.forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.innerText = k;
+        select.appendChild(opt);
+      });
+
+      if (selectedValue && sortedKeys.includes(selectedValue)) {
+        select.value = selectedValue;
+      } else {
+        select.value = sortedKeys[0];
+      }
+      triggerModelChange();
+    }
+
+    const modelSelect = document.getElementById('pg-model-select');
+    modelSelect.addEventListener('change', triggerModelChange);
+
+    function triggerModelChange() {
+      const select = document.getElementById('pg-model-select');
+      const selectedKey = select.value;
+      if (!selectedKey || !lastStateData) {
+        document.getElementById('pg-route-info-card').classList.add('hidden');
+        return;
+      }
+
+      const route = lastStateData.r.find(r => r.k === selectedKey);
+      if (!route) {
+        document.getElementById('pg-route-info-card').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('pg-route-info-card').classList.remove('hidden');
+      document.getElementById('pg-info-provider').innerText = selectedKey.split('/')[0];
+      document.getElementById('pg-info-iq').innerText = route.iq_o || route.iq_c || 'N/A';
+      document.getElementById('pg-info-success').innerText = `${(route.sr * 100).toFixed(1)}%`;
+
+      const circuitEl = document.getElementById('pg-info-circuit');
+      if (route.c === 1) {
+        circuitEl.innerText = "OPEN";
+        circuitEl.className = "font-bold text-right text-red-500 pulse";
+      } else if (route.c === 2) {
+        circuitEl.innerText = "HALF-OPEN";
+        circuitEl.className = "font-bold text-right text-yellow-500";
+      } else {
+        circuitEl.innerText = "OK";
+        circuitEl.className = "font-bold text-right text-emerald-500";
+      }
+    }
+
+    // Input handlers
+    document.getElementById('pg-clear-btn').addEventListener('click', () => {
+      document.getElementById('pg-system-input').value = "";
+      document.getElementById('pg-user-input').value = "";
+    });
+
+    document.getElementById('pg-send-btn').addEventListener('click', sendPlaygroundRequest);
+
+    async function sendPlaygroundRequest() {
+      const select = document.getElementById('pg-model-select');
+      const routeKey = select.value;
+      if (!routeKey) return;
+
+      const systemPrompt = document.getElementById('pg-system-input').value.trim();
+      const userPrompt = document.getElementById('pg-user-input').value.trim();
+      if (!userPrompt) {
+        alert("Please enter a user query.");
+        return;
+      }
+
+      const stream = document.getElementById('pg-stream-toggle').checked;
+      const sendBtn = document.getElementById('pg-send-btn');
+      const spinner = document.getElementById('pg-loading-spinner');
+      const responseCard = document.getElementById('pg-response-card');
+      const outputDiv = document.getElementById('pg-output-content');
+      const errorAlert = document.getElementById('pg-error-alert');
+      const badge = document.getElementById('pg-response-badge');
+
+      // Reset card visual state
+      outputDiv.innerText = "";
+      errorAlert.classList.add('hidden');
+      responseCard.classList.remove('hidden');
+
+      sendBtn.disabled = true;
+      spinner.classList.remove('hidden');
+      badge.innerText = "PROCESSING";
+      badge.className = "text-xs px-2.5 py-0.5 rounded font-semibold tracking-wider bg-yellow-950/60 text-yellow-450 border border-yellow-500/25";
+
+      // Reset metric displays
+      document.getElementById('pg-stat-route').innerText = "-";
+      document.getElementById('pg-stat-latency').innerText = "-";
+      document.getElementById('pg-stat-input-tokens').innerText = "-";
+      document.getElementById('pg-stat-output-tokens').innerText = "-";
+      document.getElementById('pg-stat-cost').innerText = "-";
+
+      // Split only on the first '/' so model names with slashes are preserved
+      // e.g. "openrouter/meta-llama/llama-3.3-70b-instruct:free" -> provider="openrouter", model="meta-llama/llama-3.3-70b-instruct:free"
+      const slashIdx = routeKey.indexOf('/');
+      const provider = routeKey.slice(0, slashIdx);
+      const model = routeKey.slice(slashIdx + 1);
+      const messages = [];
+      if (systemPrompt) {
+        messages.push({ role: "system", content: systemPrompt });
+      }
+      messages.push({ role: "user", content: userPrompt });
+
+      const headers = {
+        "Content-Type": "application/json",
+        "X-Conduit-Provider": provider
+      };
+
+      const startTime = performance.now();
+
+      try {
+        const response = await fetch(COMPLETIONS_URL, {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify({
+            model: model,
+            messages: messages,
+            stream: stream
+          })
+        });
+
+        if (!response.ok) {
+          const errText = await response.text();
+          let errMessage = errText;
+          try {
+            const errJson = JSON.parse(errText);
+            errMessage = errJson.detail || errJson.error?.message || errMessage;
+          } catch(e) {}
+          throw new Error(errMessage || `HTTP status ${response.status}`);
+        }
+
+        if (stream) {
+          badge.innerText = "STREAMING";
+          badge.className = "text-xs px-2.5 py-0.5 rounded font-semibold tracking-wider bg-indigo-950/60 text-indigo-400 border border-indigo-500/25 pulse";
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop();
+
+            for (const line of lines) {
+              const cleaned = line.trim();
+              if (!cleaned) continue;
+              if (cleaned.startsWith("data: ")) {
+                const payload = cleaned.slice(6);
+                if (payload === "[DONE]") continue;
+
+                try {
+                  const json = JSON.parse(payload);
+                  if (json.choices && json.choices.length > 0) {
+                    const delta = json.choices[0].delta;
+                    if (delta && delta.content) {
+                      outputDiv.innerText += delta.content;
+                      outputDiv.scrollTop = outputDiv.scrollHeight;
+                    }
+                  }
+                  if (json.conduit_metadata) {
+                    const meta = json.conduit_metadata;
+                    document.getElementById('pg-stat-route').innerText = meta.served_route || "-";
+                    document.getElementById('pg-stat-latency').innerText = `${(meta.latency_s * 1000).toFixed(0)}ms`;
+                    document.getElementById('pg-stat-input-tokens').innerText = meta.prompt_tokens;
+                    document.getElementById('pg-stat-output-tokens').innerText = meta.completion_tokens;
+                    document.getElementById('pg-stat-cost').innerText = `$${meta.cost_usd.toFixed(5)}`;
+                  }
+                } catch(err) {
+                  console.error("SSE parsing failed", err);
+                }
+              }
+            }
+          }
+          // Show EMPTY if the stream produced no visible content
+          if (outputDiv.innerText.trim().length === 0) {
+            badge.innerText = "EMPTY";
+            badge.className = "text-xs px-2.5 py-0.5 rounded font-semibold tracking-wider bg-yellow-950/60 text-yellow-400 border border-yellow-500/25";
+          } else {
+            badge.innerText = "SUCCESS";
+            badge.className = "text-xs px-2.5 py-0.5 rounded font-semibold tracking-wider bg-emerald-950/60 text-emerald-450 border border-emerald-500/25";
+          }
+        } else {
+          const data = await response.json();
+          const content = data.choices[0].message.content || "";
+          outputDiv.innerText = content;
+
+          if (content.trim().length === 0) {
+            badge.innerText = "EMPTY";
+            badge.className = "text-xs px-2.5 py-0.5 rounded font-semibold tracking-wider bg-yellow-950/60 text-yellow-400 border border-yellow-500/25";
+          } else {
+            badge.innerText = "SUCCESS";
+            badge.className = "text-xs px-2.5 py-0.5 rounded font-semibold tracking-wider bg-emerald-950/60 text-emerald-450 border border-emerald-500/25";
+          }
+
+          if (data.conduit_metadata) {
+            const meta = data.conduit_metadata;
+            document.getElementById('pg-stat-route').innerText = meta.served_route || "-";
+            document.getElementById('pg-stat-latency').innerText = `${(meta.latency_s * 1000).toFixed(0)}ms`;
+            document.getElementById('pg-stat-input-tokens').innerText = meta.prompt_tokens;
+            document.getElementById('pg-stat-output-tokens').innerText = meta.completion_tokens;
+            document.getElementById('pg-stat-cost').innerText = `$${meta.cost_usd.toFixed(5)}`;
+          } else {
+            const durationMs = performance.now() - startTime;
+            document.getElementById('pg-stat-latency').innerText = `${durationMs.toFixed(0)}ms`;
+            document.getElementById('pg-stat-route').innerText = routeKey;
+          }
+        }
+      } catch (error) {
+        console.error(error);
+        badge.innerText = "ERROR";
+        badge.className = "text-xs px-2.5 py-0.5 rounded font-semibold tracking-wider bg-red-950/60 text-red-400 border border-red-500/25";
+        document.getElementById('pg-error-message').innerText = error.message;
+        errorAlert.classList.remove('hidden');
+      } finally {
+        sendBtn.disabled = false;
+        spinner.classList.add('hidden');
+      }
+    }
+
+    // Dynamic Arena target group update
+    let lastProvidersJson = "";
+    function updateArenaProviders(routes) {
+      const providers = Array.from(new Set(routes.map(r => r.p))).sort();
+      const providersJson = JSON.stringify(providers);
+      if (providersJson === lastProvidersJson) return;
+      lastProvidersJson = providersJson;
+
+      const select = document.getElementById('arena-target-group');
+      const selectedValue = select.value;
+      select.innerHTML = `
+        <option value="all">All Active Routes</option>
+        <option value="fastest">Top 5 Fastest (Latency)</option>
+      `;
+
+      providers.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.innerText = `Provider: ${p.charAt(0).toUpperCase() + p.slice(1)}`;
+        select.appendChild(opt);
+      });
+
+      if (selectedValue && (selectedValue === 'all' || selectedValue === 'fastest' || providers.includes(selectedValue))) {
+        select.value = selectedValue;
+      } else {
+        select.value = "all";
+      }
+    }
+
+    // ==========================================
+    // ROUTE ARENA LOGIC
+    // ==========================================
+    // ARENA_WS_URL defined at top level with dynamic origin
+    const ARENA_DEFAULT_PROMPT = "hi";
+    const ARENA_TERMINAL_DEFAULT_COMMAND = 'arena "hi" --routes fastest';
+    let arenaWs = null;
+    let arenaMode = "grid";
+    let arenaTerminalActive = false;
+    let arenaTerminalTargetRoutes = [];
+    let arenaTerminalLastPrompt = "Compare these routes with concise, useful answers.";
+    let arenaTerminalLastSystem = "";
+    let arenaTerminalHistory = [];
+    let arenaTerminalHistoryIndex = 0;
+    let arenaTerminalRouteNodes = new Map();
+    let arenaSuppressNextClose = false;
+
+    const arenaGridPanel = document.getElementById('arena-grid-panel');
+    const arenaTerminalPanel = document.getElementById('arena-terminal-panel');
+    const arenaModeGrid = document.getElementById('arena-mode-grid');
+    const arenaModeTerminal = document.getElementById('arena-mode-terminal');
+    const arenaTerminalOutput = document.getElementById('arena-terminal-output');
+    const arenaTerminalForm = document.getElementById('arena-terminal-form');
+    const arenaTerminalInput = document.getElementById('arena-terminal-input');
+    const arenaTerminalHint = document.getElementById('arena-terminal-hint');
+    const arenaPromptInput = document.getElementById('arena-prompt');
+    const arenaCancelBtn = document.getElementById('arena-cancel-btn');
+
+    arenaCancelBtn.addEventListener('click', () => stopArenaSweep("cancelled"));
+
+    arenaPromptInput.value = ARENA_DEFAULT_PROMPT;
+    arenaTerminalInput.value = ARENA_TERMINAL_DEFAULT_COMMAND;
+
+    function clearDefaultValueOnTyping(element, defaultValue) {
+      element.addEventListener('input', () => {
+        if (element.value === defaultValue) element.value = "";
+      });
+      element.addEventListener('blur', () => {
+        if (element.value.trim() === "") element.value = defaultValue;
+      });
+    }
+
+    clearDefaultValueOnTyping(arenaPromptInput, ARENA_DEFAULT_PROMPT);
+    clearDefaultValueOnTyping(arenaTerminalInput, ARENA_TERMINAL_DEFAULT_COMMAND);
+
+    arenaModeGrid.addEventListener('click', () => activateArenaMode('grid'));
+    arenaModeTerminal.addEventListener('click', () => activateArenaMode('terminal'));
+    arenaTerminalForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const command = arenaTerminalInput.value.trim();
+      if (!command) return;
+      arenaTerminalHistory.push(command);
+      arenaTerminalHistoryIndex = arenaTerminalHistory.length;
+      arenaTerminalInput.value = "";
+      runArenaTerminalCommand(command);
+    });
+    arenaTerminalInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const command = arenaTerminalInput.value.trim();
+        if (!command) return;
+        arenaTerminalHistory.push(command);
+        arenaTerminalHistoryIndex = arenaTerminalHistory.length;
+        arenaTerminalInput.value = ARENA_TERMINAL_DEFAULT_COMMAND;
+        runArenaTerminalCommand(command);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (arenaTerminalHistory.length === 0) return;
+        arenaTerminalHistoryIndex = Math.max(0, arenaTerminalHistoryIndex - 1);
+        arenaTerminalInput.value = arenaTerminalHistory[arenaTerminalHistoryIndex] || "";
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (arenaTerminalHistory.length === 0) return;
+        arenaTerminalHistoryIndex = Math.min(arenaTerminalHistory.length, arenaTerminalHistoryIndex + 1);
+        arenaTerminalInput.value = arenaTerminalHistory[arenaTerminalHistoryIndex] || "";
+      }
+    });
+
+    function activateArenaMode(mode) {
+      arenaMode = mode;
+      const terminalMode = mode === 'terminal';
+      arenaGridPanel.classList.toggle('hidden', terminalMode);
+      arenaTerminalPanel.classList.toggle('hidden', !terminalMode);
+      arenaModeGrid.className = terminalMode
+        ? "px-3 py-1.5 text-xs font-semibold rounded-md text-neutral-400 hover:text-white"
+        : "px-3 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 text-white";
+      arenaModeTerminal.className = terminalMode
+        ? "px-3 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 text-white"
+        : "px-3 py-1.5 text-xs font-semibold rounded-md text-neutral-400 hover:text-white";
+      arenaTerminalHint.classList.toggle('hidden', !terminalMode);
+      if (terminalMode) {
+        arenaTerminalOutput.scrollTop = arenaTerminalOutput.scrollHeight;
+        arenaTerminalInput.focus();
+      }
+    }
+
+    function updateArenaCancelState(running) {
+      arenaCancelBtn.disabled = !running;
+      arenaCancelBtn.className = running
+        ? "w-full mt-2 px-6 py-2.5 text-sm font-semibold rounded-lg bg-red-950/60 text-red-200 border border-red-700/50 hover:bg-red-900/70 transition-all duration-300 flex items-center justify-center gap-2 focus:outline-none select-none"
+        : "w-full mt-2 px-6 py-2.5 text-sm font-semibold rounded-lg bg-red-950/30 text-neutral-500 border border-neutral-800 cursor-not-allowed flex items-center justify-center gap-2 focus:outline-none select-none";
+    }
+
+    function requestArenaCancel() {
+      if (arenaWs && arenaWs.readyState === WebSocket.OPEN) {
+        arenaWs.send(JSON.stringify({ type: "cancel" }));
+      }
+    }
+
+    function arenaTerminalMarkAllCancelled() {
+      arenaTerminalRouteNodes.forEach((entry) => {
+        entry.status.className = "terminal-status terminal-status-warn";
+        entry.status.textContent = "CANCEL";
+      });
+      arenaTerminalPrint("sweep cancelled", "terminal-warn");
+    }
+
+    function arenaGridMarkAllCancelled() {
+      document.querySelectorAll('[id^="arena-card-"]').forEach((card) => {
+        const status = card.querySelector('.arena-status');
+        if (status) {
+          status.innerText = 'CANCEL';
+          status.className = "arena-status text-xs px-2 py-0.5 rounded bg-yellow-950/60 text-yellow-400 border border-yellow-500/25";
+        }
+        card.className = "card p-4 flex flex-col gap-3 border-l-4 border-l-yellow-500";
+      });
+    }
+
+    function stopArenaSweep(message = "stopped") {
+      arenaSuppressNextClose = Boolean(arenaWs);
+      requestArenaCancel();
+      arenaTerminalMarkAllCancelled();
+      arenaGridMarkAllCancelled();
+      if (arenaWs) {
+        try {
+          arenaWs.close();
+        } catch (error) {
+          console.debug("[arena] cancel close failed", error);
+        }
+      }
+      arenaWs = null;
+      arenaTerminalActive = false;
+      updateArenaCancelState(false);
+      arenaTerminalPrint(message, "terminal-muted");
+      document.getElementById('arena-status-bar').innerHTML = `<span class="w-2 h-2 rounded-full bg-neutral-500"></span> Sweep ${message}.`;
+      document.getElementById('arena-terminal-hint').innerText = "Commands: help, routes, arena \"prompt\", cancel";
+    }
+
+    document.getElementById('arena-launch-btn').addEventListener('click', () => launchArena({ terminal: false }));
+
+    function launchArena(options = {}) {
+      const prompt = options.prompt || document.getElementById('arena-prompt').value.trim();
+      if (!prompt) { alert("Please enter a prompt."); return; }
+      
+      const systemPrompt = options.systemPrompt || document.getElementById('arena-system').value.trim();
+      const concurrency = options.concurrency || parseInt(document.getElementById('arena-concurrency').value) || 5;
+      const maxTokens = options.maxTokens || parseInt(document.getElementById('arena-max-tokens').value) || 256;
+      const targetGroup = document.getElementById('arena-target-group').value;
+      
+      if (!lastStateData || !lastStateData.r) { alert("No routes available."); return; }
+      
+      const targetRoutes = options.routes && options.routes.length
+        ? options.routes
+        : resolveArenaRoutes(targetGroup);
+      
+      if (targetRoutes.length === 0) {
+        console.debug("[arena] no routes matched", { targetGroup, options });
+        alert("No routes match the selected group."); return;
+      }
+      
+      console.debug("[arena] launch", { prompt, targetRoutes: targetRoutes.length, concurrency, maxTokens, terminal: Boolean(options.terminal) });
+      updateArenaCancelState(true);
+      
+      if (options.terminal) {
+        arenaTerminalTargetRoutes = targetRoutes;
+        arenaTerminalLastPrompt = prompt;
+        arenaTerminalLastSystem = systemPrompt;
+        launchArenaTerminal(targetRoutes, prompt, systemPrompt, concurrency, maxTokens);
+        return;
+      }
+      
+      arenaTerminalOutput.innerHTML = "";
+      arenaTerminalRouteNodes.clear();
+      
+      const grid = document.getElementById('arena-grid');
+      grid.innerHTML = '';
+      
+      targetRoutes.forEach(routeKey => {
+        const safeId = routeKey.replace(/[^a-zA-Z0-9]/g, '_');
+        const card = document.createElement('div');
+        card.id = `arena-card-${safeId}`;
+        card.className = "card p-4 flex flex-col gap-3 border-l-4 border-l-neutral-700";
+        card.innerHTML = `
+          <div class="flex justify-between items-center">
+            <h4 class="text-sm font-bold text-white truncate" title="${routeKey}">${routeKey}</h4>
+            <span class="arena-status text-xs px-2 py-0.5 rounded bg-neutral-800 text-neutral-400">QUEUED</span>
+          </div>
+          <div class="arena-output text-xs text-neutral-300 bg-[#08080a] p-3 rounded border border-neutral-900 min-h-[80px] max-h-[200px] overflow-y-auto font-mono whitespace-pre-wrap break-words"></div>
+          <div class="grid grid-cols-3 gap-2 text-[10px] text-neutral-500">
+            <div>TTFT: <span class="arena-ttft text-yellow-400 mono">-</span></div>
+            <div>Latency: <span class="arena-latency text-indigo-400 mono">-</span></div>
+            <div>Cost: <span class="arena-cost text-emerald-400 mono">-</span></div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      
+      document.getElementById('arena-status-bar').innerHTML = `<span class="w-2 h-2 rounded-full bg-yellow-500 animate-ping"></span> Sweeping ${targetRoutes.length} routes...`;
+      
+      startArenaSocket({
+        prompt,
+        systemPrompt,
+        targetRoutes,
+        maxConcurrent: concurrency,
+        maxTokens,
+        terminal: false
+      });
+    }
+
+    function resolveArenaRoutes(spec) {
+      if (!lastStateData || !lastStateData.r) return [];
+      const routes = lastStateData.r;
+      const value = spec || "all";
+      if (value === 'all') return routes.map(r => r.k);
+      if (value === 'fastest') {
+        return [...routes]
+          .filter(r => r.l > 0)
+          .sort((a, b) => a.l - b.l)
+          .slice(0, 5)
+          .map(r => r.k);
+      }
+      if (value.startsWith('provider:')) {
+        const provider = value.slice('provider:'.length).toLowerCase();
+        return routes.filter(r => r.p.toLowerCase() === provider).map(r => r.k);
+      }
+      if (value.includes(',')) {
+        const wanted = new Set(value.split(',').map(r => r.trim()).filter(Boolean));
+        return routes.map(r => r.k).filter(r => wanted.has(r));
+      }
+
+      const exactRoutes = routes.filter(r => r.k === value).map(r => r.k);
+      if (exactRoutes.length > 0) return exactRoutes;
+
+      const provider = value.toLowerCase();
+      const providerRoutes = routes.filter(r => {
+        const routeProvider = r.k.split('/')[0].toLowerCase();
+        const stateProvider = String(r.p || '').toLowerCase();
+        return stateProvider === provider || routeProvider === provider;
+      }).map(r => r.k);
+
+      console.debug("[arena] route resolution", { spec: value, exact: exactRoutes.length, provider: providerRoutes.length, total: routes.length });
+      return providerRoutes;
+    }
+
+    function markArenaRoutePacing(route) {
+      const safeId = route ? route.replace(/[^a-zA-Z0-9]/g, '_') : null;
+      const card = safeId ? document.getElementById(`arena-card-${safeId}`) : null;
+      if (card) {
+        const status = card.querySelector('.arena-status');
+        if (status) {
+          status.innerText = 'PACING';
+          status.className = "arena-status text-xs px-2 py-0.5 rounded bg-yellow-950/60 text-yellow-400 border border-yellow-500/25 pulse";
+        }
+      }
+      const entry = arenaTerminalRouteNodes.get(route);
+      if (entry) {
+        entry.status.className = "terminal-status terminal-status-warn";
+        entry.status.textContent = "PACING";
+      }
+    }
+
+    function startArenaSocket(payload) {
+      if (arenaWs) arenaWs.close();
+      arenaTerminalActive = Boolean(payload.terminal);
+
+      const protocols = adminToken ? [`conduit-auth-${adminToken}`] : [];
+      console.debug("[arena] opening websocket", { terminal: Boolean(payload.terminal), routes: payload.targetRoutes.length });
+      arenaWs = new WebSocket(ARENA_WS_URL, protocols);
+      arenaWs.onopen = () => {
+        console.debug("[arena] websocket open");
+        arenaWs.send(JSON.stringify({
+          type: "start",
+          prompt: payload.prompt,
+          system_prompt: payload.systemPrompt,
+          target_routes: payload.targetRoutes,
+          max_concurrent: payload.maxConcurrent,
+          stream: true,
+          temperature: 0.7,
+          max_tokens: payload.maxTokens
+        }));
+      };
+      
+      arenaWs.onmessage = (event) => {
+        let msg;
+        try { msg = JSON.parse(event.data); } catch (e) { return; }
+        console.debug("[arena] message", msg.type, msg.route || "");
+
+        if (msg.type === 'pacing') {
+          markArenaRoutePacing(msg.route);
+          return;
+        }
+
+        if (arenaTerminalActive) {
+          handleArenaTerminalMessage(msg);
+          return;
+        }
+        arenaTerminalMirrorMessage(msg);
+        const safeId = msg.route ? msg.route.replace(/[^a-zA-Z0-9]/g, '_') : null;
+        const card = safeId ? document.getElementById(`arena-card-${safeId}`) : null;
+        
+        if (msg.type === 'chunk' && card) {
+          card.querySelector('.arena-output').innerText += msg.delta;
+          card.querySelector('.arena-status').innerText = 'STREAMING';
+          card.querySelector('.arena-status').className = "arena-status text-xs px-2 py-0.5 rounded bg-indigo-950/60 text-indigo-400 border border-indigo-500/25 pulse";
+          card.className = "card p-4 flex flex-col gap-3 border-l-4 border-l-indigo-500";
+        } 
+        else if (msg.type === 'meta' && card) {
+          card.querySelector('.arena-ttft').innerText = `${msg.ttft_ms}ms`;
+        }
+        else if (msg.type === 'done' && card) {
+          card.querySelector('.arena-status').innerText = 'DONE';
+          card.querySelector('.arena-status').className = "arena-status text-xs px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-450 border border-emerald-500/25";
+          card.querySelector('.arena-latency').innerText = `${msg.latency_ms}ms`;
+          card.querySelector('.arena-cost').innerText = `$${msg.cost_usd.toFixed(5)}`;
+          card.className = "card p-4 flex flex-col gap-3 border-l-4 border-l-emerald-500";
+        }
+        else if (msg.type === 'error' && card) {
+          card.querySelector('.arena-status').innerText = 'ERROR';
+          card.querySelector('.arena-status').className = "arena-status text-xs px-2 py-0.5 rounded bg-red-950/60 text-red-400 border border-red-500/25";
+          card.querySelector('.arena-output').innerText = `[${msg.error_class}] ${msg.message}`;
+          card.querySelector('.arena-latency').innerText = `${msg.latency_ms}ms`;
+          card.className = "card p-4 flex flex-col gap-3 border-l-4 border-l-red-500";
+        }
+        else if (msg.type === 'all_done') {
+          updateArenaCancelState(false);
+          document.getElementById('arena-status-bar').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Sweep complete.`;
+        }
+      };
+      
+      arenaWs.onerror = () => {
+        console.debug("[arena] websocket error");
+        if (arenaTerminalActive) {
+          arenaTerminalPrint("WebSocket error. Check backend logs.", "terminal-error");
+          document.getElementById('arena-terminal-hint').innerText = "WebSocket error. Use cancel to reset.";
+        } else {
+          document.getElementById('arena-status-bar').innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span> WebSocket error. Check backend logs.`;
+        }
+      };
+
+      arenaWs.onclose = () => {
+        if (arenaSuppressNextClose) {
+          arenaSuppressNextClose = false;
+          return;
+        }
+        console.debug("[arena] websocket close", { terminal: arenaTerminalActive });
+        updateArenaCancelState(false);
+        if (arenaTerminalActive) {
+          arenaTerminalActive = false;
+          arenaTerminalPrint("connection closed", "terminal-muted");
+          document.getElementById('arena-terminal-hint').innerText = "Commands: help, routes, arena \"prompt\", cancel";
+        } else {
+          document.getElementById('arena-status-bar').innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span> WebSocket connection closed.`;
+        }
+      };
+    }
+
+    const MAX_TERMINAL_LINES = 500;
+
+    function arenaTerminalPrint(text, className = "") {
+      const line = document.createElement('div');
+      line.className = `terminal-line ${className}`.trim();
+      line.textContent = text;
+      arenaTerminalOutput.appendChild(line);
+
+      while (arenaTerminalOutput.childElementCount > MAX_TERMINAL_LINES) {
+        arenaTerminalOutput.firstChild.remove();
+      }
+      arenaTerminalOutput.scrollTop = arenaTerminalOutput.scrollHeight;
+    }
+
+    function arenaTerminalRouteLine(route, statusClass = "terminal-status-warn", statusText = "QUEUED") {
+      const line = document.createElement('div');
+      line.className = "terminal-line";
+      const prefix = document.createElement('span');
+      prefix.className = "terminal-muted";
+      prefix.textContent = `[${route}] `;
+      const status = document.createElement('span');
+      status.className = `terminal-status ${statusClass}`;
+      status.textContent = statusText;
+      const content = document.createElement('span');
+      content.textContent = " ";
+      line.append(prefix, status, content);
+      arenaTerminalOutput.appendChild(line);
+      arenaTerminalOutput.scrollTop = arenaTerminalOutput.scrollHeight;
+      arenaTerminalRouteNodes.set(route, { line, status, content });
+      return arenaTerminalRouteNodes.get(route);
+    }
+
+    function launchArenaTerminal(routes, prompt, systemPrompt, concurrency, maxTokens) {
+      arenaTerminalOutput.innerHTML = "";
+      arenaTerminalRouteNodes.clear();
+      arenaTerminalPrint(`arena launch: ${routes.length} route(s), concurrency=${concurrency}, max_tokens=${maxTokens}`, "terminal-prompt");
+      routes.forEach(route => arenaTerminalRouteLine(route));
+      document.getElementById('arena-status-bar').innerHTML = `<span class="w-2 h-2 rounded-full bg-yellow-500 animate-ping"></span> Terminal sweep running...`;
+      document.getElementById('arena-terminal-hint').innerText = "Running. Commands: cancel, routes, help";
+      startArenaSocket({
+        prompt,
+        systemPrompt,
+        targetRoutes: routes,
+        maxConcurrent: concurrency,
+        maxTokens,
+        terminal: true
+      });
+    }
+
+    function arenaTerminalMirrorMessage(msg) {
+      if (msg.type === 'pacing') {
+        markArenaRoutePacing(msg.route);
+        return;
+      }
+      if (msg.type === 'started') {
+        arenaTerminalPrint(`server accepted ${msg.count} route(s)`, "terminal-info");
+        return;
+      }
+      if (!msg.route) return;
+
+      let entry = arenaTerminalRouteNodes.get(msg.route);
+      if (!entry) entry = arenaTerminalRouteLine(msg.route);
+
+      if (msg.type === 'meta') {
+        entry.status.className = "terminal-status terminal-status-info";
+        entry.status.textContent = "STREAM";
+        arenaTerminalPrint(`${msg.route} ttft=${msg.ttft_ms}ms`, "terminal-info");
+      } else if (msg.type === 'chunk') {
+        entry.content.textContent += msg.delta;
+        arenaTerminalOutput.scrollTop = arenaTerminalOutput.scrollHeight;
+      } else if (msg.type === 'done') {
+        entry.status.className = "terminal-status terminal-status-ok";
+        entry.status.textContent = "DONE";
+        arenaTerminalPrint(`${msg.route} latency=${msg.latency_ms}ms tokens=${msg.prompt_tokens}/${msg.completion_tokens} cost=$${msg.cost_usd.toFixed(5)} finish=${msg.finish_reason}`, "terminal-ok");
+      } else if (msg.type === 'response') {
+        entry.status.className = "terminal-status terminal-status-ok";
+        entry.status.textContent = "DONE";
+        entry.content.textContent = msg.content;
+        arenaTerminalPrint(`${msg.route} latency=${msg.latency_ms}ms tokens=${msg.prompt_tokens}/${msg.completion_tokens} cost=$${msg.cost_usd.toFixed(5)} finish=${msg.finish_reason}`, "terminal-ok");
+      } else if (msg.type === 'error') {
+        entry.status.className = "terminal-status terminal-status-error";
+        entry.status.textContent = "ERROR";
+        arenaTerminalPrint(`${msg.route} [${msg.error_class}] ${msg.message}`, "terminal-error");
+      } else if (msg.type === 'all_done') {
+        updateArenaCancelState(false);
+        arenaTerminalPrint("all routes complete", "terminal-ok");
+      } else if (msg.type === 'fatal_error') {
+        updateArenaCancelState(false);
+        arenaTerminalPrint(`fatal: ${msg.message}`, "terminal-error");
+      }
+    }
+
+    function handleArenaTerminalMessage(msg) {
+      if (msg.type === 'pacing') {
+        markArenaRoutePacing(msg.route);
+        return;
+      }
+      if (msg.type === 'started') {
+        arenaTerminalPrint(`server accepted ${msg.count} route(s)`, "terminal-info");
+      } else if (msg.type === 'meta') {
+        const entry = arenaTerminalRouteNodes.get(msg.route);
+        if (entry) {
+          entry.status.className = "terminal-status terminal-status-info";
+          entry.status.textContent = "STREAM";
+          arenaTerminalPrint(`${msg.route} ttft=${msg.ttft_ms}ms`, "terminal-info");
+        }
+      } else if (msg.type === 'chunk') {
+        const entry = arenaTerminalRouteNodes.get(msg.route);
+        if (entry) {
+          entry.content.textContent += msg.delta;
+          arenaTerminalOutput.scrollTop = arenaTerminalOutput.scrollHeight;
+        }
+      } else if (msg.type === 'done') {
+        const entry = arenaTerminalRouteNodes.get(msg.route);
+        if (entry) {
+          entry.status.className = "terminal-status terminal-status-ok";
+          entry.status.textContent = "DONE";
+        }
+        arenaTerminalPrint(`${msg.route} latency=${msg.latency_ms}ms tokens=${msg.prompt_tokens}/${msg.completion_tokens} cost=$${msg.cost_usd.toFixed(5)} finish=${msg.finish_reason}`, "terminal-ok");
+      } else if (msg.type === 'response') {
+        const entry = arenaTerminalRouteNodes.get(msg.route);
+        if (entry) {
+          entry.status.className = "terminal-status terminal-status-ok";
+          entry.status.textContent = "DONE";
+          entry.content.textContent = msg.content;
+        }
+        arenaTerminalPrint(`${msg.route} latency=${msg.latency_ms}ms tokens=${msg.prompt_tokens}/${msg.completion_tokens} cost=$${msg.cost_usd.toFixed(5)} finish=${msg.finish_reason}`, "terminal-ok");
+      } else if (msg.type === 'error') {
+        const entry = arenaTerminalRouteNodes.get(msg.route);
+        if (entry) {
+          entry.status.className = "terminal-status terminal-status-error";
+          entry.status.textContent = "ERROR";
+        }
+        arenaTerminalPrint(`${msg.route} [${msg.error_class}] ${msg.message}`, "terminal-error");
+      } else if (msg.type === 'all_done') {
+        updateArenaCancelState(false);
+        arenaTerminalActive = false;
+        arenaTerminalPrint("all routes complete", "terminal-ok");
+        document.getElementById('arena-status-bar').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terminal sweep complete.`;
+        document.getElementById('arena-terminal-hint').innerText = "Commands: help, routes, arena \"prompt\", stop";
+      } else if (msg.type === 'fatal_error') {
+        updateArenaCancelState(false);
+        arenaTerminalActive = false;
+        arenaTerminalPrint(`fatal: ${msg.message}`, "terminal-error");
+        document.getElementById('arena-terminal-hint').innerText = "Fatal error. Check backend logs.";
+      }
+    }
+
+    function parseArenaCommand(command) {
+      const tokens = [];
+      let current = "";
+      let quote = null;
+      for (let i = 0; i < command.length; i += 1) {
+        const ch = command[i];
+        if (ch === quote) {
+          quote = null;
+        } else if (ch === '"' || ch === "'") {
+          quote = ch;
+        } else if (!quote && /\s/.test(ch)) {
+          if (current) {
+            tokens.push(current);
+            current = "";
+          }
+        } else {
+          current += ch;
+        }
+      }
+      if (current) tokens.push(current);
+      return tokens;
+    }
+
+    function parseArenaArgs(tokens) {
+      const parsed = {
+        prompt: "",
+        routes: null,
+        concurrency: null,
+        tokens: null,
+        system: "",
+        stream: true
+      };
+      const promptParts = [];
+      for (let i = 0; i < tokens.length; i += 1) {
+        const token = tokens[i];
+        if (token === "--routes" || token === "-r") {
+          parsed.routes = tokens[++i] || "all";
+        } else if (token === "--concurrency" || token === "--max-concurrent" || token === "-c") {
+          parsed.concurrency = parseInt(tokens[++i] || "5", 10);
+        } else if (token === "--tokens" || token === "--max-tokens" || token === "-n") {
+          parsed.tokens = parseInt(tokens[++i] || "256", 10);
+        } else if (token === "--system" || token === "-s") {
+          const parts = [];
+          while (i + 1 < tokens.length && !tokens[i + 1].startsWith("--")) {
+            parts.push(tokens[++i]);
+          }
+          parsed.system = parts.join(" ");
+        } else if (token === "--stream") {
+          const value = (tokens[++i] || "true").toLowerCase();
+          parsed.stream = value !== "false" && value !== "0";
+        } else if (token.startsWith("--")) {
+          arenaTerminalPrint(`unknown option: ${token}`, "terminal-error");
+          return null;
+        } else {
+          promptParts.push(token);
+        }
+      }
+      parsed.prompt = promptParts.join(" ");
+      return parsed;
+    }
+
+    function runArenaTerminalCommand(command) {
+      console.debug("[arena] terminal command", command);
+      arenaTerminalPrint(`arena> ${command}`, "terminal-prompt");
+      const tokens = parseArenaCommand(command);
+      const name = tokens.shift();
+      if (!name) return;
+
+      if (name === "clear") {
+        arenaTerminalOutput.innerHTML = "";
+        arenaTerminalRouteNodes.clear();
+      } else if (name === "help") {
+        arenaTerminalPrint("Route Arena terminal", "terminal-info");
+        arenaTerminalPrint("  routes [all|fastest|provider:<name>|route1,route2]", "terminal-muted");
+        arenaTerminalPrint("  arena|sweep <prompt> [--routes all|fastest|provider:<name>] [--concurrency 5] [--tokens 256] [--system text] [--stream true]", "terminal-muted");
+        arenaTerminalPrint("  cancel", "terminal-muted");
+        arenaTerminalPrint("  target", "terminal-muted");
+        arenaTerminalPrint("  clear", "terminal-muted");
+      } else if (name === "target") {
+        if (arenaTerminalTargetRoutes.length === 0) {
+          arenaTerminalPrint("no terminal target selected", "terminal-warn");
+        } else {
+          arenaTerminalPrint(`target: ${arenaTerminalTargetRoutes.length} route(s)`, "terminal-info");
+          arenaTerminalTargetRoutes.slice(0, 25).forEach(route => arenaTerminalPrint(`  ${route}`, "terminal-muted"));
+        }
+      } else if (name === "routes") {
+        const spec = tokens[0] || "all";
+        const routes = resolveArenaRoutes(spec);
+        arenaTerminalTargetRoutes = routes;
+        if (routes.length === 0) {
+          arenaTerminalPrint(`no routes matched: ${spec}`, "terminal-error");
+        } else {
+          arenaTerminalPrint(`selected ${routes.length} route(s) from ${spec}`, "terminal-ok");
+          routes.slice(0, 25).forEach(route => arenaTerminalPrint(`  ${route}`, "terminal-muted"));
+          if (routes.length > 25) arenaTerminalPrint(`  ... ${routes.length - 25} more`, "terminal-muted");
+        }
+      } else if (name === "arena" || name === "sweep") {
+        const parsed = parseArenaArgs(tokens);
+        if (!parsed) return;
+        const spec = parsed.routes || "target";
+        const routes = spec === "target" ? arenaTerminalTargetRoutes : resolveArenaRoutes(spec);
+        if (routes.length === 0) {
+          arenaTerminalPrint("no routes selected. Run routes fastest or pass --routes all.", "terminal-error");
+          return;
+        }
+        const prompt = parsed.prompt || arenaTerminalLastPrompt;
+        const systemPrompt = parsed.system || arenaTerminalLastSystem;
+        const concurrency = Number.isFinite(parsed.concurrency) ? parsed.concurrency : parseInt(document.getElementById('arena-concurrency').value) || 5;
+        const maxTokens = Number.isFinite(parsed.tokens) ? parsed.tokens : parseInt(document.getElementById('arena-max-tokens').value) || 256;
+        launchArenaTerminal(routes, prompt, systemPrompt, concurrency, maxTokens);
+      } else if (name === "stop" || name === "cancel") {
+        stopArenaSweep("cancelled");
+      } else {
+        arenaTerminalPrint(`unknown command: ${name}. Type help.`, "terminal-error");
+      }
+    }
+
+    // ==========================================
+    // COGNITIVE COCKPIT LOGIC
+    // ==========================================
+    const HTTP_GATEWAY = window.location.origin;
+
+    async function fetchCockpitState() {
+      try {
+        const headers = {};
+        if (adminToken) headers['Authorization'] = `Bearer ${adminToken}`;
+
+        const res = await fetch(`${HTTP_GATEWAY}/admin/feedback/cognitive_state`, { headers });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        renderEpistemicGrid(data.routes);
+      } catch (e) {
+        console.error("Cockpit state fetch failed", e);
+      }
+    }
+
+    async function connectCockpitStream() {
+      const headers = {};
+      if (adminToken) headers['Authorization'] = `Bearer ${adminToken}`;
+
+      try {
+        const response = await fetch(`${HTTP_GATEWAY}/admin/feedback/stream`, { headers });
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+
+          for (const line of lines) {
+            if (line.startsWith("data: ")) {
+              try {
+                const event = JSON.parse(line.slice(6));
+                renderCockpitEvent(event);
+              } catch (e) {}
+            }
+          }
+        }
+      } catch (e) {
+        console.error("Cockpit stream failed", e);
+        window._cockpitStreamConnected = false;
+      }
+    }
+
+    function renderCockpitEvent(event) {
+      const ticker = document.getElementById('cockpit-ticker');
+      const placeholder = ticker.querySelector('.text-neutral-500.text-center');
+      if (placeholder) placeholder.remove();
+
+      const div = document.createElement('div');
+      let colorClass = 'text-neutral-400';
+      let icon = '\u26AA';
+
+      if (event.type === 'reward') { colorClass = 'text-emerald-400'; icon = '\uD83D\uDFE2'; }
+      else if (event.type === 'penalty') { colorClass = 'text-red-400'; icon = '\uD83D\uDD34'; }
+      else if (event.type === 'judge_eval') { colorClass = 'text-indigo-400'; icon = '\uD83E\uDDE0'; }
+
+      const before = event.data.posterior_before
+        ? `\u03B1:${event.data.posterior_before[0].toFixed(1)} \u03B2:${event.data.posterior_before[1].toFixed(1)}`
+        : '';
+      const after = event.data.posterior_after
+        ? `\u2192 \u03B1:${event.data.posterior_after[0].toFixed(1)} \u03B2:${event.data.posterior_after[1].toFixed(1)}`
+        : '';
+
+      const details = event.type === 'judge_eval'
+        ? `Score: ${(event.data.score * 100).toFixed(0)} | Source: ${event.data.source}`
+        : `${event.data.error_class || 'OK'} | ${before} ${after}`;
+
+      div.className = `p-2 rounded bg-neutral-900/40 border border-neutral-800/50 ${colorClass}`;
+      div.innerHTML = `
+        <div class="flex justify-between items-start">
+          <span class="font-bold truncate max-w-[120px]">${icon} ${event.route.split('/')[1] || event.route}</span>
+          <span class="text-neutral-600 text-[10px]">${new Date(event.ts * 1000).toLocaleTimeString()}</span>
+        </div>
+        <div class="text-[11px] text-neutral-500 mt-1">${details}</div>
+      `;
+
+      ticker.prepend(div);
+      while (ticker.children.length > 50) ticker.lastChild.remove();
+    }
+
+    function renderEpistemicGrid(routes) {
+      const grid = document.getElementById('cockpit-grid');
+      grid.innerHTML = '';
+      routes.sort((a, b) => b.confidence - a.confidence);
+
+      routes.forEach(r => {
+        const confPct = (r.confidence * 100).toFixed(0);
+        const probPct = (r.success_prob * 100).toFixed(1);
+        const iqC = r.iq_c !== null && r.iq_c !== undefined ? r.iq_c : 'N/A';
+        const iqO = r.iq_o !== null && r.iq_o !== undefined ? r.iq_o : 'N/A';
+
+        let circuitColor = 'text-emerald-400';
+        if (r.circuit === 'open') circuitColor = 'text-red-400';
+        else if (r.circuit === 'half_open') circuitColor = 'text-yellow-400';
+
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-lg bg-neutral-900/30 border border-neutral-800/60 flex flex-col gap-2';
+        card.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-white truncate" title="${r.route}">${r.model}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 ${circuitColor}">${r.circuit.toUpperCase()}</span>
+          </div>
+          <div class="text-[10px] text-neutral-500 uppercase tracking-wider">${r.provider}</div>
+          <div class="space-y-1.5 mt-1">
+            <div>
+              <div class="flex justify-between text-[10px] text-neutral-400 mb-0.5">
+                <span>Epistemic Confidence</span>
+                <span class="text-indigo-400 font-bold">${confPct}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-500 transition-all duration-500" style="width: ${confPct}%"></div>
+              </div>
+            </div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-neutral-500">Success Prob:</span>
+              <span class="text-emerald-400 font-mono">${probPct}%</span>
+            </div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-neutral-500">Curated IQ:</span>
+              <span class="text-violet-400 font-mono font-bold">${iqC}</span>
+            </div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-neutral-500">Observed IQ:</span>
+              <span class="text-blue-400 font-mono">${iqO}</span>
+            </div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-neutral-500">Latency EWMA:</span>
+              <span class="text-yellow-400 font-mono">${r.latency_ewma_ms}ms</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    connect();
+  </script>
+</body>
+</html>

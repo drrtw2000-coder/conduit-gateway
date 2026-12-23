@@ -1,0 +1,39 @@
+# --- virtualenvs / caches / build residue ---
+.venv/
+.venv-clean/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+
+# --- secrets (NEVER commit) ---
+.env
+
+# --- runtime data / logs (ephemeral) ---
+data/
+dump/
+server.log
+server_restart.*
+server_test.log
+*.log.tmp
+
+# --- one-off debugging artifacts ---
+*.bak
+temp_*
+step_*_payload.txt
+debug.html
+debug.log
+_test_*.py
+.admin_token
+
+# --- local-only working material (never shipped, never published) ---
+_private/
+plans/
+
+# --- editor/agent worktree state (local only) ---
+.kilo/
+.kilocode/

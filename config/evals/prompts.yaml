@@ -1,0 +1,39 @@
+- id: chat_math_001
+  workload: chat
+  prompt: "Solve 5 + 3 * 2. Explain your steps."
+  reference: "The answer is 11."
+
+- id: extract_json_001
+  workload: extract
+  prompt: "Return a JSON object with fields: name, age, city."
+  reference: '{"name": "Alice", "age": 30, "city": "New York"}'
+
+- id: chat_summary_001
+  workload: chat
+  prompt: "Summarize the benefits of renewable energy in one paragraph."
+  reference: "Renewable energy reduces carbon emissions, decreases dependence on fossil fuels, and creates sustainable economic opportunities."
+
+- id: code_python_001
+  workload: code
+  prompt: "Write a Python function to check if a string is a palindrome."
+  reference: "def is_palindrome(s): return s == s[::-1]"
+
+- id: extract_address_001
+  workload: extract
+  prompt: "Extract the street, city, and zip from: '123 Main St, Springfield, IL 62701'"
+  reference: '{"street": "123 Main St", "city": "Springfield", "zip": "62701"}'
+
+- id: essay_climate_001
+  workload: essay
+  prompt: "Write a short essay on climate change adaptation strategies."
+  reference: "Climate adaptation requires resilient infrastructure, diversified agriculture, and community-based early warning systems."
+
+- id: agent_tool_001
+  workload: agent
+  prompt: "You have a tool get_weather(city). What tool call would you make to check the weather in Tokyo?"
+  reference: '{"tool": "get_weather", "arguments": {"city": "Tokyo"}}'
+
+- id: bulk_translate_001
+  workload: bulk
+  prompt: "Translate 'Hello, how are you?' to Spanish."
+  reference: "Hola, ¿cómo estás?"

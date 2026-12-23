@@ -1,0 +1,31 @@
+{
+  "request_method": "POST",
+  "request_url": "https://api.groq.com/openai/v1/chat/completions",
+  "request_headers": {
+    "authorization": "Bearer test-key"
+  },
+  "request_body": null,
+  "response_status": 200,
+  "response_headers": {
+    "content-type": "application/json"
+  },
+  "response_body_json": {
+    "id": "chatcmpl-abc",
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "ok"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 8,
+      "completion_tokens": 1
+    }
+  },
+  "response_body_lines": []
+}

@@ -1,0 +1,19 @@
+{
+  "request_method": "POST",
+  "request_url": "https://api.groq.com/openai/v1/chat/completions",
+  "request_headers": {
+    "authorization": "Bearer test-key"
+  },
+  "request_body": null,
+  "response_status": 200,
+  "response_headers": {
+    "content-type": "text/event-stream"
+  },
+  "response_body_json": null,
+  "response_body_lines": [
+    "data: {\"id\":\"chatcmpl-stream\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hel\"},\"finish_reason\":null}]}",
+    "data: {\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"lookup\",\"arguments\":\"{\\\"q\\\":\\\"x\\\"}\"}}]},\"finish_reason\":null}]}",
+    "data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}",
+    "data: [DONE]"
+  ]
+}

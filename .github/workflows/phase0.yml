@@ -1,0 +1,32 @@
+name: Phase 0
+on: [push, pull_request]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      # P8/G1+G2: ratchet gates. Current lint/type debt is frozen in
+      # .mypy-baseline.txt / .ruff-baseline.txt; only regressions fail.
+      # The mypy scope now covers ALL packages (orchestration, edge,
+      # effects, brain, telemetry were previously unguarded).
+      # Burn-down: fix errors, then re-freeze with
+      #   py -m ops.gate_quality_ratchet --regenerate
+      - run: python -m ops.gate_quality_ratchet
+      - run: ruff format --check .
+      - run: |
+          ! grep -rn "asyncio.create_task" kernel state ops \
+            | grep -v "kernel/concurrency.py"
+      - run: |
+          ! grep -rEn "time\.(time|monotonic|perf_counter)\(" kernel state ops \
+            | grep -v "kernel/clock.py"
+      # Coverage ratchet runs inside gate_quality_ratchet (perf-budget tests
+      # excluded there: tracing overhead breaks their ms assertions).
+      - run: pytest -q -m "not benchmark"
+      - run: pytest -q -m benchmark

@@ -1,0 +1,272 @@
+# Provider definitions: which providers exist, what env vars hold their keys,
+# what their rate limits are. Loaded by the registry to know who to discover.
+
+providers:
+  Groq:
+    env_keys: [GROQ_API_KEY, GROQ_API_KEY_1, GROQ_API_KEY_2]
+    rate_per_sec: 8.0
+    burst: 16
+    public: false
+    rate_limit_group: groq_org_1
+    telemetry_profile: groq_mixed
+    concurrency_limit: 5
+    limits:                       # fallback for any model not listed below
+      tpm: 6000
+      rpd: 1000
+      scope: per_key
+    model_limits:
+      llama-3.1-8b-instant:
+        tpm: 6000
+        rpd: 14400
+      llama-3.3-70b-versatile:
+        tpm: 12000
+        rpd: 1000
+      meta-llama/llama-4-scout-17b-16e-instruct:
+        tpm: 30000
+        rpd: 1000
+      openai/gpt-oss-20b:
+        tpm: 8000
+        rpd: 1000
+      qwen/qwen3-32b:
+        tpm: 6000
+        rpd: 1000
+
+  Cerebras:
+    env_keys: [CEREBRAS_API_KEY]
+    rate_per_sec: 15.0
+    burst: 30
+    public: false
+
+  OpenRouter:
+    env_keys: [OPENROUTER_API_KEY]
+    rate_per_sec: 1.0
+    burst: 4
+    public: false
+
+  GeminiPro:
+    env_keys: [GEMINI_API_KEY]
+    public: false
+    rate_limit_group: gemini_project_1
+    telemetry_profile: gemini_blind
+    concurrency_limit: 2
+    rate_per_sec: 0.25
+    burst: 1
+    limits:
+      rpm: 15
+      rpd: 100
+      tpm: 250000
+
+  Anthropic:
+    env_keys: [ANTHROPIC_API_KEY]
+    rate_per_sec: 3.0
+    burst: 6
+    public: false
+    rate_limit_group: anthropic_workspace_1
+    telemetry_profile: anthropic_iso
+    limits:
+      rpm: 50
+      tpm: 100000
+
+  DeepInfra:
+    env_keys: [DEEPINFRA_API_KEY]
+    rate_per_sec: 4.0
+    burst: 10
+    public: false
+    telemetry_profile: deepinfra_concurrency
+    concurrency_limit: 200
+
+  Together:
+    env_keys: [TOGETHER_API_KEY]
+    rate_per_sec: 6.0
+    burst: 12
+    public: false
+
+  Mistral:
+    env_keys: [MISTRAL_API_KEY]
+    rate_per_sec: 4.0
+    burst: 8
+    public: false
+
+  DeepSeek:
+    env_keys: [DEEPSEEK_API_KEY]
+    rate_per_sec: 4.0
+    burst: 8
+    public: false
+
+  Fireworks:
+    env_keys: [FIREWORKS_API_KEY]
+    rate_per_sec: 10.0
+    burst: 20
+    public: false
+
+  Novita:
+    env_keys: [NOVITA_API_KEY]
+    rate_per_sec: 6.0
+    burst: 12
+    public: false
+
+  SambaNova:
+    env_keys: [SAMBANOVA_API_KEY]
+    rate_per_sec: 4.0
+    burst: 8
+    public: false
+
+  GitHub:
+    env_keys: [GITHUB_TOKEN]
+    rate_per_sec: 2.0
+    burst: 4
+    public: false
+
+  Nvidia:
+    env_keys: [NVIDIA_API_KEY]
+    rate_per_sec: 2.0
+    burst: 4
+    public: false
+
+  Kilo:
+    env_keys: [KILO_API_KEY]
+    rate_per_sec: 5.0
+    burst: 10
+    public: false
+
+  LLM7:
+    env_keys: [LLM7_API_KEY]
+    rate_per_sec: 4.0
+    burst: 8
+    public: false
+
+  AionLabs:
+    env_keys: [AIONLABS_API_KEY]
+    rate_per_sec: 4.0
+    burst: 8
+    public: false
+
+  ModelScope:
+    env_keys: [MODELSCOPE_API_KEY]
+    rate_per_sec: 4.0
+    burst: 8
+    public: false
+
+  Friendli:
+    env_keys: [FRIENDLI_API_KEY]
+    rate_per_sec: 4.0
+    burst: 8
+    public: false
+
+  Ollama:
+    env_keys: [OLLAMA_API_KEY]
+    rate_per_sec: 4.0
+    burst: 8
+    public: false
+
+
+
+
+# Models to inject for each keyed provider, even if discovery did not report them as working.
+# Maps to the same RouteKey format used everywhere.
+keyed_models:
+  Groq:
+    - llama-3.3-70b-versatile
+    - llama-3.1-70b-versatile
+    - llama-3.1-8b-instant
+    - openai/gpt-oss-120b
+    - openai/gpt-oss-20b
+    - meta-llama/llama-4-scout-17b-16e-instruct
+    - qwen/qwen3-32b
+
+  Cerebras:
+    - llama-3.3-70b
+    - llama-3.1-70b
+    - llama-3.1-8b
+    - deepseek-r1-distill-llama-70b
+
+  OpenRouter:
+    - openai/gpt-4o-mini
+    - meta-llama/llama-3.3-70b-instruct:free
+    - openai/gpt-oss-120b:free
+    - deepseek/deepseek-r1-0528:free
+    - qwen/qwen3-coder:free
+    - moonshot-ai/kimi-k2:free
+    - google/gemini-2.0-flash-exp:free
+    - google/gemma-3-27b-it:free
+    - mistralai/mistral-small-3.1-24b-instruct:free
+
+  GeminiPro:
+    - gemini-2.5-pro
+    - gemini-2.5-flash
+    - gemini-2.5-flash-lite
+    - gemini-3-flash-preview
+
+  Anthropic:
+    - claude-sonnet-4-20250514
+    - claude-3-5-haiku-20241022
+
+  DeepInfra:
+    - meta-llama/Llama-3.3-70B-Instruct-Turbo
+    - Qwen/Qwen2.5-72B-Instruct
+    - deepseek-ai/DeepSeek-V3
+
+  Together:
+    - meta-llama/Llama-3.3-70B-Instruct-Turbo
+    - deepseek-ai/DeepSeek-V3
+
+  DeepSeek:
+    - deepseek-chat
+    - deepseek-coder
+
+  Mistral:
+    - mistral-large-latest
+    - mistral-small-latest
+
+  GitHub:
+    - gpt-4o-mini
+    - gpt-4o
+    - Meta-Llama-3.1-405B-Instruct
+    - Meta-Llama-3.1-8B-Instruct
+
+  Nvidia:
+    - meta/llama-3.3-70b-instruct
+
+  Kilo:
+    - kilo-auto/free
+    - nvidia/nemotron-3-ultra-550b-a55b:free
+    - nvidia/nemotron-3-super-120b-a12b:free
+    - nex-agi/nex-n2-pro:free
+    - poolside/laguna-m.1:free
+    - stepfun/step-3.7-flash:free
+
+  LLM7:
+    - qwen3-235b
+    - codestral-latest
+    - devstral-small-2:24b
+
+  AionLabs:
+    - aion-labs/aion-1.0-mini
+    - aion-labs/aion-1.0
+    - aion-labs/aion-2.0
+    - aion-labs/aion-2.5
+    - aion-labs/aion-rp-llama-3.1-8b
+
+  ModelScope:
+    - zai-org/GLM-4.7-Flash
+    - zai-org/GLM-5.2
+    - deepseek-ai/DeepSeek-V4-Pro
+    - Qwen/Qwen3-235B-A22B-Instruct-2507
+    - stepfun-ai/Step-3.5-Flash
+
+  Friendli:
+    - zai-org/GLM-5.2
+    - zai-org/GLM-5.1
+    - deepseek-ai/DeepSeek-V3.2
+    - LGAI-EXAONE/K-EXAONE-236B-A23B
+    - MiniMaxAI/MiniMax-M2.5
+    - google/gemma-4-31B-it
+
+  Ollama:
+    - gemma3:4b
+    - rnj-1:8b
+    - devstral-small-2:24b
+    - glm-4.7
+
+
+

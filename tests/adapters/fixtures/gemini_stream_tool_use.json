@@ -1,0 +1,16 @@
+{
+  "request_method": "POST",
+  "request_url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent",
+  "request_headers": {
+    "x-goog-api-key": "test-key"
+  },
+  "request_body": null,
+  "response_status": 200,
+  "response_headers": {
+    "content-type": "text/event-stream"
+  },
+  "response_body_json": null,
+  "response_body_lines": [
+    "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"hello\"},{\"functionCall\":{\"name\":\"lookup\",\"args\":{\"q\":\"x\"}}}],\"role\":\"model\"},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":12,\"candidatesTokenCount\":3}}"
+  ]
+}

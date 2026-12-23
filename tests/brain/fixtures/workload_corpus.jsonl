@@ -1,0 +1,200 @@
+{"text":"hello","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"how are you","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"write a short poem","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"summarize this meeting","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"what is the capital of france","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"explain photosynthesis simply","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"give me three dinner ideas","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"translate hello to spanish","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"draft a friendly apology","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"tell me a joke","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"what should I pack for japan","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"compare cats and dogs","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"write a product tagline","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"make this sentence shorter","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"suggest a weekend activity","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"what is machine learning","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"rewrite this email politely","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"explain gravity to a child","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"give me a recipe for pasta","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"what are good habits","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"plan a birthday party","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"write a haiku about rain","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"help me study vocabulary","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"explain supply and demand","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"make a checklist for moving","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"what is blockchain","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"write a thank you note","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"give me travel tips","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"describe a sunset","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"explain compound interest","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"suggest a movie","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"write a quick outline","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"what is photosynthesis","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"make a grocery list","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"help me brainstorm names","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"explain recursion simply","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"write a cover letter intro","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"give me a workout plan","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"what is the weather like","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"draft a meeting agenda","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"summarize the article","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"explain photosynthesis","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"write a greeting","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"suggest a book","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"make a daily schedule","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"explain taxes briefly","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"write a status update","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"give me gift ideas","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"explain relativity simply","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"make a study plan","expected":"chat","tools":false,"response_format":"text","max_tokens":512}
+{"text":"use the calculator tool to add 2 and 2","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call search and summarize the result","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the file editor tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"run the terminal command and report output","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use tools to inspect the repo","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call the database tool for users","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the browser tool to fetch a page","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"invoke the invoice tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the calendar tool to schedule","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call the weather tool and plan the trip","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the spreadsheet tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call search twice and compare","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the code interpreter tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"invoke the payment tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the crm tool to update a contact","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call the mapping tool for directions","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the ticket tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"invoke the email tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the analytics tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call the inventory tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the image tool to classify","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"invoke the booking tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the translator tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call the risk tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the support tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"invoke the moderation tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the billing tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call the auth tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the monitoring tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"invoke the deploy tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the search tool for docs","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call the finance tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the notes tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"invoke the workflow tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the report tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call the warehouse tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the translation tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"invoke the audit tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the chat tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call the research tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the planner tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"invoke the formatter tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the classifier tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"call the scraper tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the resolver tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"invoke the scheduler tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"use the validator tool","expected":"agent","tools":true,"response_format":"text","max_tokens":512}
+{"text":"extract a json object with name and email","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a json schema response for a user","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"parse the invoice into json","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"extract fields as strict json","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"return only a json object","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"validate against the provided schema","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract entities from the text","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a structured json response","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"extract ticket metadata","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"parse as json object","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a json schema matching the contract","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract contact details as json","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a strict json schema response","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract order fields","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a json object with status","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"parse the form into json schema","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract sentiment as json","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a schema-compliant object","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract calendar event fields","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return json with the requested fields","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"parse the document as a json schema","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract product attributes","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a json schema response only","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract receipt totals as json","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a json object for the entity","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"parse the request into schema json","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract metrics into json","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return strict schema json","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract names and dates","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a json object with confidence","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"parse the article into json schema","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract labels as json","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a json schema object","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract the table into json","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return json schema for the answer","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract the address fields","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a json object with ids","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"parse the payload into json schema","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract keywords as json","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return schema json only","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract the customer fields","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a json schema response","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract the event metadata","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a json object with values","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"parse the notes into json schema","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract the status and owner","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return strict json schema","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract the issue fields","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return json object with type","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"parse the content into schema json","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract the summary as json","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return schema json for the response","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract the rating and review","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return a json schema object only","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract the price and sku","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return json schema for the item","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract the due date and amount","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return json object with result","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"parse the input as json schema","expected":"extract","tools":false,"response_format":"json_schema","max_tokens":512}
+{"text":"extract the category and tags","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"return strict json object","expected":"extract","tools":false,"response_format":"json_object","max_tokens":512}
+{"text":"Here is code:\n```python\ndef hello():\n    pass\n```\nAnd more:\n```\nx=1\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Implement this:\n```js\nconst x = 1;\n```\nThen explain:\n```js\nfunction y(){return x;}\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Fix the script:\n```bash\nfor f in *.py; do echo $f; done\n```\n```bash\npython test.py\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Rewrite this function:\n```rust\npub fn main() { println!(\"hi\"); }\n```\n```rust\nfn add(a: i32, b: i32) -> i32 { a + b }\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Review this patch:\n```diff\n- old\n+ new\n```\n```diff\n@@\n context\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Explain this snippet:\n```go\nfunc main(){ fmt.Println(\"x\") }\n```\n```go\nvar x = 1\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Convert this:\n```sql\nselect * from users;\n```\n```sql\nupdate users set active=true;\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Debug this:\n```java\npublic class Main { public static void main(String[] args) {} }\n```\n```java\nprivate int value;\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Generate tests:\n```ts\nexport function add(a: number, b: number) { return a + b; }\n```\n```ts\nimport { add } from './math';\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Write a class:\n```cpp\nclass A { public: A(); private: int x; };\n```\n```cpp\n#include <iostream>\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Explain this loop:\n```ruby\ndef run\n  puts 'hi'\nend\n```\n```ruby\n3.times { |i| puts i }\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Translate to code:\n```php\n<?php echo 'hi';\n```\n```php\nfunction add($a, $b) { return $a + $b; }\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Format this:\n```scala\nobject Main { def main(args: Array[String]): Unit = {} }\n```\n```scala\nval x = 1\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Optimize this query:\n```sql\nselect id from orders where total > 100;\n```\n```sql\ncreate index idx_orders_total on orders(total);\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Write config:\n```yaml\nservices:\n  web:\n    image: nginx\n```\n```yaml\nports:\n  - \"80:80\"\n```","expected":"code","tools":false,"response_format":"text","max_tokens":512}
+{"text":"Write a long essay about the history of philosophy, covering ancient, medieval, modern, and contemporary schools of thought in detail.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Write a comprehensive guide to renewable energy policy with examples from multiple regions.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Draft a detailed report on climate adaptation strategies for coastal cities.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Compose a long reflection on the ethics of artificial intelligence in healthcare.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Write an extensive analysis of supply chain resilience after global disruptions.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Create a long-form article about the future of education technology.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Write a detailed comparison of democratic systems across countries.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Draft a comprehensive business plan for a sustainable food startup.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Write a long narrative about exploration and discovery in the age of satellites.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Produce an in-depth essay on the psychology of habit formation.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Write a detailed essay on urban design and public transportation.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Draft a comprehensive guide to personal finance for young professionals.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Write a long analysis of privacy, security, and convenience in digital identity.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Create an extensive essay about the role of museums in modern society.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Write a detailed reflection on creativity, constraints, and collaboration.","expected":"essay","tools":false,"response_format":"text","max_tokens":8000}
+{"text":"Generate a massive batch of customer support responses for every possible billing question and escalation path.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}
+{"text":"Produce a large synthetic dataset of product descriptions for thousands of catalog items.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}
+{"text":"Write an enormous set of training examples for intent classification across many domains.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}
+{"text":"Generate a huge corpus of multilingual FAQ answers for a help center migration.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}
+{"text":"Create a very large batch of email templates for every lifecycle stage.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}
+{"text":"Produce a massive list of product review paraphrases for data augmentation.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}
+{"text":"Generate a large set of legal clause variants for contract review testing.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}
+{"text":"Write an enormous set of short stories for a creative writing dataset.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}
+{"text":"Create a huge batch of travel itinerary descriptions for many cities.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}
+{"text":"Generate a large synthetic corpus of medical appointment dialogues.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}
+{"text":"Produce a massive set of code comments for every function in a large repository.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}
+{"text":"Write a very large batch of accessibility audit descriptions for UI components.","expected":"bulk","tools":false,"response_format":"text","max_tokens":64000}

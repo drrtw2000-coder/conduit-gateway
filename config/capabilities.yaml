@@ -1,0 +1,539 @@
+# Conduit capability knowledge base.
+#
+# Scale: Artificial Analysis Intelligence Index (AAII) v4.1 (0-60 Range)
+# Note: SOTA models (e.g., Claude Fable 5) cap at ~60. Older reasoning models 
+# (R1, Qwen3) are mathematically compressed into the 20-45 range on this scale.
+#
+# Each entry matches routes by glob pattern (provider/model).
+# Capabilities use +/- operators on top of defaults.
+# Later matches override earlier matches.
+#
+# Capability flags: CHAT, STREAMING, TOOLS, TOOLS_PARALLEL, JSON_MODE,
+#                   JSON_SCHEMA, VISION, SYSTEM_PROMPT, STOP_SEQUENCES,
+#                   LONG_CONTEXT, CODE_TUNED
+
+defaults:
+  capabilities: [CHAT, STREAMING, SYSTEM_PROMPT]
+  advertised_context: 32000
+  honest_context: 16000
+  adapter: openai_compat
+  iq: 10  # Lowered from 50 to reflect v4.1 scale compression for unknown models
+
+rules:
+  # ─── Groq ────────────────────────────────────────────────────────────
+  - match: "Groq/*"
+    capabilities: [+STOP_SEQUENCES, +TOOLS, +TOOLS_PARALLEL, +JSON_MODE, +JSON_SCHEMA, +LONG_CONTEXT]
+    adapter: openai_compat
+    honest_context: 32000
+
+  - match: "Groq/meta-llama/llama-4-scout-17b-16e-instruct"
+    capabilities: [+TOOLS, +TOOLS_PARALLEL, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    max_output_tokens: 8192
+    iq: 20
+
+  - match: "Groq/llama-3.3-70b-versatile"
+    capabilities: [+TOOLS, +TOOLS_PARALLEL, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    iq: 9
+
+  - match: "Groq/llama-3.1-70b-versatile"
+    capabilities: [+TOOLS, +TOOLS_PARALLEL, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    iq: 7
+
+  - match: "Groq/llama-3.1-8b-instant"
+    capabilities: [+TOOLS, +JSON_MODE]
+    advertised_context: 128000
+    iq: 6
+
+  - match: "Groq/openai/gpt-oss-120b"
+    capabilities: [+TOOLS, +TOOLS_PARALLEL, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    iq: 24
+
+  - match: "Groq/openai/gpt-oss-20b"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    iq: 15
+
+  - match: "Groq/deepseek-r1-distill-llama-70b"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 128000
+    iq: 10
+
+  - match: "Groq/qwen-qwq-32b"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 128000
+    iq: 15
+
+  - match: "Groq/mixtral-8x7b-32768"
+    capabilities: [+TOOLS, +JSON_MODE]
+    advertised_context: 32768
+    iq: 2
+
+  # ─── Cerebras ────────────────────────────────────────────────────────
+  - match: "Cerebras/llama-3.3-70b"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 9
+
+  - match: "Cerebras/llama-3.1-70b"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 7
+
+  - match: "Cerebras/llama-3.1-8b"
+    capabilities: [+TOOLS, +JSON_MODE]
+    iq: 6
+
+  - match: "Cerebras/deepseek-r1-distill-llama-70b"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 10
+
+  # ─── OpenRouter (free tier slice) ────────────────────────────────────
+  - match: "OpenRouter/*"
+    capabilities: [+STOP_SEQUENCES]
+
+  # Catch-all for any discovered free model without a specific override
+  - match: "OpenRouter/*:free"
+    capabilities: [+CHAT, +STREAMING, +LONG_CONTEXT]
+    advertised_context: 131072
+    honest_context: 120000
+    adapter: openai_compat
+    iq: 10  # Lowered baseline for unknown free models on v4.1 scale
+    input_per_1m_usd: 0.0
+    output_per_1m_usd: 0.0
+
+  - match: "OpenRouter/openai/gpt-4o-mini"
+    capabilities: [+TOOLS, +TOOLS_PARALLEL, +JSON_MODE, +VISION, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 96000
+    iq: 7
+
+  - match: "OpenRouter/meta-llama/llama-3.3-70b-instruct:free"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 9
+
+  - match: "OpenRouter/openai/gpt-oss-120b:free"
+    capabilities: [+TOOLS, +TOOLS_PARALLEL, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 24
+
+  - match: "OpenRouter/deepseek/deepseek-r1-0528:free"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 42
+
+  - match: "OpenRouter/google/gemini-2.0-flash-exp:free"
+    capabilities: [+TOOLS, +JSON_MODE, +VISION, +LONG_CONTEXT]
+    advertised_context: 1000000
+    honest_context: 200000
+    iq: 10
+
+  - match: "OpenRouter/qwen/qwen3-coder:free"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 21
+
+  - match: "OpenRouter/moonshot-ai/kimi-k2:free"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 200000
+    honest_context: 100000
+    iq: 32
+
+  - match: "OpenRouter/google/gemma-3-27b-it:free"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 10
+
+  - match: "OpenRouter/mistralai/mistral-small-3.1-24b-instruct:free"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 12
+
+  # ─── Gemini (native via GeminiPro) ───────────────────────────────────
+  - match: "GeminiPro/*"
+    adapter: gemini
+    capabilities: [+TOOLS, +JSON_MODE, +VISION, +LONG_CONTEXT]
+    advertised_context: 1000000
+    honest_context: 200000
+
+  - match: "GeminiPro/gemini-2.5-pro"
+    iq: 27
+  - match: "GeminiPro/gemini-2.5-flash"
+    iq: 14
+  - match: "GeminiPro/gemini-2.5-flash-lite"
+    iq: 10
+  - match: "GeminiPro/gemini-3-flash-preview"
+    iq: 28
+
+  # ─── Anthropic (native) ──────────────────────────────────────────────
+  - match: "Anthropic/*"
+    adapter: anthropic
+    capabilities: [+TOOLS, +TOOLS_PARALLEL, +VISION, +STOP_SEQUENCES, +LONG_CONTEXT]
+    advertised_context: 200000
+    honest_context: 180000
+
+  - match: "Anthropic/claude-sonnet-4-20250514"
+    iq: 30
+  - match: "Anthropic/claude-3-5-haiku-20241022"
+    iq: 12
+
+  # ─── DeepInfra ───────────────────────────────────────────────────────
+  - match: "DeepInfra/meta-llama/Llama-3.3-70B-Instruct-Turbo"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 9
+
+  - match: "DeepInfra/Qwen/Qwen2.5-72B-Instruct"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 14
+
+  - match: "DeepInfra/deepseek-ai/DeepSeek-V3"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 64000
+    honest_context: 32000
+    iq: 22
+
+  # ─── Together ────────────────────────────────────────────────────────
+  - match: "Together/meta-llama/Llama-3.3-70B-Instruct-Turbo"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 9
+
+  - match: "Together/deepseek-ai/DeepSeek-V3"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 64000
+    honest_context: 32000
+    iq: 22
+
+  # ─── DeepSeek (native) ───────────────────────────────────────────────
+  - match: "DeepSeek/deepseek-chat"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 64000
+    honest_context: 32000
+    iq: 22
+
+  - match: "DeepSeek/deepseek-coder"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 64000
+    honest_context: 32000
+    iq: 12
+
+  # ─── Mistral ─────────────────────────────────────────────────────────
+  - match: "Mistral/mistral-large-latest"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 16
+
+  - match: "Mistral/mistral-small-latest"
+    capabilities: [+TOOLS, +JSON_MODE]
+    iq: 21
+
+  # ─── GitHub Models ───────────────────────────────────────────────────
+  - match: "GitHub/*"
+    capabilities: [+STOP_SEQUENCES]
+    honest_context: 32000
+
+  - match: "GitHub/gpt-4o-mini"
+    capabilities: [+TOOLS, +TOOLS_PARALLEL, +JSON_MODE, +VISION, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 96000
+    iq: 7
+
+  - match: "GitHub/gpt-4o"
+    capabilities: [+TOOLS, +TOOLS_PARALLEL, +JSON_MODE, +VISION, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 96000
+    iq: 11
+
+  - match: "GitHub/Meta-Llama-3.1-405B-Instruct"
+    capabilities: [+TOOLS, +TOOLS_PARALLEL, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 9
+
+  - match: "GitHub/Meta-Llama-3.1-8B-Instruct"
+    capabilities: [+TOOLS, +JSON_MODE]
+    advertised_context: 128000
+    honest_context: 16000
+    iq: 6
+
+  # ─── NVIDIA NIM ──────────────────────────────────────────────────────
+  - match: "Nvidia/*"
+    capabilities: [+STOP_SEQUENCES]
+    honest_context: 32000
+
+  - match: "Nvidia/meta/llama-3.3-70b-instruct"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 9
+
+  # ─── Kilo (gateway / auto-routing) ───────────────────────────────────
+  - match: "Kilo/*"
+    capabilities: [+STOP_SEQUENCES]
+    honest_context: 32000
+
+  - match: "Kilo/kilo-auto/free"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 10
+
+  - match: "Kilo/kilo-auto/small"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 12
+
+  - match: "Kilo/kilo-auto/balanced"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 22
+
+  - match: "Kilo/kilo-auto/frontier"
+    capabilities: [+TOOLS, +JSON_MODE, +VISION, +LONG_CONTEXT]
+    advertised_context: 200000
+    honest_context: 128000
+    iq: 35
+
+  - match: "Kilo/deepseek/deepseek-v4-flash:discounted"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 40
+
+  - match: "Kilo/deepseek/deepseek-r1-0528"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 42
+
+  - match: "Kilo/meta-llama/llama-3.3-70b-instruct"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 9
+
+  - match: "Kilo/qwen/qwen3-235b-a22b"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 22
+
+  - match: "Kilo/google/gemini-2.5-flash"
+    capabilities: [+TOOLS, +JSON_MODE, +VISION, +LONG_CONTEXT]
+    advertised_context: 1000000
+    honest_context: 200000
+    iq: 14
+
+  - match: "Kilo/mistralai/mistral-large"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 16
+
+  - match: "Kilo/nvidia/nemotron-3-ultra-550b-a55b:free"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 38
+
+  - match: "Kilo/nvidia/nemotron-3-super-120b-a12b:free"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 25
+
+  - match: "Kilo/nex-agi/nex-n2-pro:free"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 10
+
+  - match: "Kilo/poolside/laguna-m.1:free"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 10
+
+  - match: "Kilo/stepfun/step-3.7-flash:free"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 32000
+    iq: 30
+
+  # ─── LLM7 ────────────────────────────────────────────────────────────
+  # Free-tier anonymous models only (confirmed via probe 2026-06-25).
+  # Purged: deepseek-v4-flash (401), kimi-k2.6 (402), minimax-m2.7 (402),
+  #         deepseek-v3.1:671b-terminus (401), mistral-small-3.2 (400 unavailable),
+  #         GLM-4.6V-Flash (400 unavailable).
+  - match: "LLM7/*"
+    capabilities: [+STOP_SEQUENCES]
+    honest_context: 32000
+
+  - match: "LLM7/qwen3-235b"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 22
+
+  - match: "LLM7/codestral-latest"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 32000
+    honest_context: 16000
+    iq: 14
+
+  - match: "LLM7/devstral-small-2:24b"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 32000
+    honest_context: 16000
+    iq: 13
+
+  # ─── AionLabs ────────────────────────────────────────────────────────
+  - match: "AionLabs/*"
+    capabilities: [+STOP_SEQUENCES]
+    honest_context: 32000
+
+  - match: "AionLabs/aion-labs/aion-1.0-mini"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 131072
+    honest_context: 64000
+    iq: 5
+
+  - match: "AionLabs/aion-labs/aion-1.0"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 131072
+    honest_context: 64000
+    iq: 5
+
+  - match: "AionLabs/aion-labs/aion-2.0"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 131072
+    honest_context: 64000
+    iq: 5
+
+  - match: "AionLabs/aion-labs/aion-2.5"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 131072
+    honest_context: 64000
+    iq: 5
+
+  - match: "AionLabs/aion-labs/aion-rp-llama-3.1-8b"
+    capabilities: [+JSON_MODE]
+    advertised_context: 32768
+    honest_context: 16000
+    iq: 2
+
+  # ─── ModelScope ──────────────────────────────────────────────────────
+  - match: "ModelScope/*"
+    capabilities: [+STOP_SEQUENCES]
+    honest_context: 32000
+
+  - match: "ModelScope/zai-org/GLM-4.7-Flash"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+
+  - match: "ModelScope/zai-org/GLM-5.2"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+
+  - match: "ModelScope/deepseek-ai/DeepSeek-V4-Pro"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+
+  - match: "ModelScope/Qwen/Qwen3-235B-A22B-Instruct-2507"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+
+  - match: "ModelScope/stepfun-ai/Step-3.5-Flash"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 38
+
+  # ─── Friendli ────────────────────────────────────────────────────────
+  - match: "Friendli/*"
+    capabilities: [+STOP_SEQUENCES]
+    honest_context: 32000
+
+  - match: "Friendli/zai-org/GLM-5.2"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 131072
+    honest_context: 64000
+    iq: 40
+
+  - match: "Friendli/zai-org/GLM-5.1"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 131072
+    honest_context: 64000
+    iq: 38
+
+  - match: "Friendli/deepseek-ai/DeepSeek-V3.2"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 131072
+    honest_context: 64000
+    iq: 42
+
+  - match: "Friendli/LGAI-EXAONE/K-EXAONE-236B-A23B"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 262144
+    honest_context: 131072
+    iq: 45
+
+  - match: "Friendli/MiniMaxAI/MiniMax-M2.5"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 262144
+    honest_context: 131072
+    iq: 44
+
+  - match: "Friendli/google/gemma-4-31B-it"
+    capabilities: [+TOOLS, +JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 131072
+    honest_context: 64000
+    iq: 28
+
+  # ─── Ollama ──────────────────────────────────────────────────────────
+  - match: "Ollama/*"
+    capabilities: [+STOP_SEQUENCES]
+    honest_context: 32000
+
+  - match: "Ollama/gemma3:4b"
+    capabilities: [+JSON_MODE]
+    advertised_context: 32000
+    honest_context: 16000
+    iq: 4
+
+  - match: "Ollama/rnj-1:8b"
+    capabilities: [+JSON_MODE]
+    advertised_context: 32000
+    honest_context: 16000
+    iq: 5
+
+  - match: "Ollama/devstral-small-2:24b"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT]
+    advertised_context: 32000
+    honest_context: 16000
+    iq: 13
+
+  - match: "Ollama/glm-4.7"
+    capabilities: [+JSON_MODE, +LONG_CONTEXT, +CODE_TUNED]
+    advertised_context: 128000
+    honest_context: 64000
+    iq: 34
